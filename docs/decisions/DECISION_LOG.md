@@ -46,3 +46,14 @@
 | 025 | Adopted | Independent reader with 16 open files and bounded pages, plus two separate generated source-reference processes. The [eight-handle pilot](../research/MALOM_BENCHMARKS.md) exposed severe reopening costs. Prefer grouped queries. |
 | 026 | Adopted | Avoid inherited NTFS compression when extracting. Plain files and measured XPRESS16K on closed files resolved double reservations. Keep the 50 GiB floor for installations. |
 | 027 | Open | Carry 009 forward. Technical parity does not settle [rights](../LICENSING.md). Use the [independent practical method](../research/PRACTICAL_DRAW_RANKING.md) if Malom cannot supply labels. M3–M15 awaits its own commission. |
+
+## M3–M15 · 2026-12-30
+
+| ID | Status | Decision and evidence |
+|---|---|---|
+| 028 | Scoped | The combined [campaign](../MASTER_PLAN.md) supersedes the project hold in 027. The owner authorized private GitHub, free public deployment and a single eligible winning model of at most 16 KiB with notice. No Malom restrictions changed. |
+| 029 | Adopted | Use F1 mover-relative geometric families for research splits. Preserve literal side, reserves and history for adjudication. Review full action sets offline in a separate process. [Design](../../configs/study.json). |
+| 030 | Adopted | Use CPU NumPy and purpose-built inference. E04–E09 measured real action errors and match results. Small value networks with search outperformed direct policies. Retain the float reference and benchmark each serialized candidate. |
+| 031 | Scoped | Rebuild [3v3](../research/COMPACT_THREE.md) in a browser worker. No shipped tables. Avoid the history shortcut for repeated suffixes and avoid claiming any broader proof. |
+| 032 | Adopted | Measure pressure using egwy7 on independently chosen safe actions. In the standalone player evaluate approximate pressure experimentally. E08 and E11 separate mistakes by simulated opponents from realized victories. |
+| 033 | Scoped | Use Cloudflare Pages Direct Upload with a [local approved release pipeline](../DEPLOYMENT.md), no private CI credentials or publishing arbitrary pushes. Inject only the three owner-confirmed publisher fields into the public disclosure. |

@@ -1,6 +1,7 @@
 // Color-relative, invariant to D4 and inner/outer ring exchange.
 import {adj,first,second,low,ALL,pop,from,to,victim,closes} from '../website/rules.mjs';
 import {features} from '../website/search.mjs';
+import {structure} from '../agents/structure.mjs';
 
 export const V=44, P=44;
 export function vector(a,b,h,k,out) {
@@ -14,6 +15,7 @@ export function vector(a,b,h,k,out) {
   out[38]=+(out[8]>=2);out[39]=+(out[22]>=2);
   out[40]=+(out[9]>0);out[41]=+(out[23]>0);
   out[42]=pop(a&0xff00);out[43]=pop(b&0xff00);
+  if(out.length===64)structure(a,b,h,k,out);
   return out;
 }
 

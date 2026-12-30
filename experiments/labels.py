@@ -1,5 +1,5 @@
 """Batched graph action labels. Successor values are internal to the root audit."""
-from common import OUT,Watch,family,partition,orient,state_text,save,SPLIT,REV
+from common import OUT,ROOT,Watch,family,partition,orient,state_text,save,SPLIT,REV
 from sample import load
 from differential import Native
 from tablebase.egwy7 import Reader
@@ -53,12 +53,19 @@ def choose(data,split,counts,seed):
 
 
 def generate(mode):
+    if mode=="final" and not (ROOT/"configs"/"contenders.json").is_file():
+        raise ValueError("Freeze contenders first")
     watch=Watch(300,128<<20,1000)
     data=load("pilot" if mode=="pilot" else "f1")
     split,counts,seed={"pilot":(1,(60,30),2000),"dev":(1,(1200,600),2001),
                        "final":(2,(2400,1200),2002),"policy":(0,(14000,6000),2003)}[mode]
     ids=choose(data,split,counts,seed)
     train=set(data["family"][data["split"]==0].tolist())
+    if mode=="final":
+        for source in ("active","practice"):
+            extra=load(source)
+            assert (extra["split"]==0).all()
+            train.update(extra["family"].tolist())
     keys=[int(data["key"][i]) for i in ids]
     if split and any(family(k) in train for k in keys):
         raise RuntimeError("Leakage")
@@ -84,7 +91,7 @@ def generate(mode):
         unique=sum(row["y"].count(row["w"])==1 for row in rows),
         separated=sum(row["overlap"]==0 for row in rows),high_dtm=sum(row["d"]>=50 for row in rows),
         captures=sum(any(m>>10!=31 for m in row["m"]) for row in rows),
-        actions=sum(len(row["m"]) for row in rows),run=watch.record())
+        actions=sum(len(row["m"]) for row in rows),overlapPool=len(train),run=watch.record())
     save(OUT/(mode+"-labels.json"),summary)
     print(summary,flush=True)
 

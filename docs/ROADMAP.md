@@ -1,6 +1,6 @@
 # Provisional milestone gates
 
-Work only on rows covered by the current owner commission. A future combined M3–M15 commission may cover multiple rows. Evidence can split, merge or reorder later rows. Record the reason in the [decision log](decisions/DECISION_LOG.md). Independent M1 work does not need a database. M2 rights and storage gates apply before any large transfer.
+Work only on rows covered by the current owner commission. The combined M3–M15 campaign on 30 December 2026 includes the public game and private research history. See the [plan](MASTER_PLAN.md), [results](EXPERIMENT_REGISTRY.md) and [decision log](decisions/DECISION_LOG.md). Independent M1 work does not need a database. M2 rights and storage gates apply before any large transfer.
 
 | Stage | Question and work | Exit evidence |
 |---|---|---|

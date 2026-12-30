@@ -29,7 +29,8 @@ function expand(b) {
   assert.equal(ptr,b.length);
   return Buffer.from(out);
 }
-for(const name of ['linear','v24','a12','a24'])for(const tail of ['-8','-4','c-4']) {
+const extra=process.argv.includes('--extended');
+for(const name of extra?['g8','g12','g24','s12','s24']:['linear','v24','a12','a24'])for(const tail of extra?['-8']:['-8','-4','c-4']) {
   const b=read(name+tail+'.bin'),base=model(b[4]===4?expand(b):b),fast=decode(b),fixed=decode(b,true);
   assert.throws(()=>decode(b.slice(0,-1)));
   assert.throws(()=>decode(Buffer.concat([b,Buffer.of(0)])));

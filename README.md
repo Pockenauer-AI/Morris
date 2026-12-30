@@ -2,9 +2,29 @@
 
 How much of a solved game fits in a small standalone player? This project studies Nine Men's Morris (Mühle) against fallible opponents and, separately, asks how little stored knowledge can support a **proved** strategy.
 
-**M2B · 30 December 2026.** Two local research teachers now support the portable engine. egwy7 supplies exact graph WDL and decisive distance. Malom Standard Ultra-Strong also distinguishes draws and preserves all strategic ties. [M2B report](docs/milestones/M2B_REPORT.md) · [Autonomous handoff](docs/milestones/AUTONOMOUS_RESEARCH_HANDOFF.md) · [M2A](docs/milestones/M2A_REPORT.md) · [M1](docs/milestones/M1_REPORT.md) · [M0](docs/milestones/M0_REPORT.md).
+**[Play online](https://morris-ai.pages.dev/)** · [Project status](docs/PROJECT_STATUS.md) · [Agent comparisons](docs/BEST_AGENTS.md) · [Experiment registry](docs/EXPERIMENT_REGISTRY.md) · [Deployment](docs/DEPLOYMENT.md)
 
-Use the [Malom build and API](docs/TABLEBASE_API.md#m2b--standard-ultra-strong-research-binding) for the existing verified installation. From PowerShell run `& "$HOME\miniconda3\python.exe" -B tablebase\malom.py moves` for opening ties. [Cross-checks](docs/research/CROSS_TEACHER_VERIFICATION.md) · [Draw pressure and examples](docs/research/ULTRASTRONG_ANALYSIS.md) · [Performance](docs/research/MALOM_BENCHMARKS.md). Malom bulk training, derivative distribution and release remain unresolved. No agent, training or website work has begun.
+The [browser version](website/) uses JavaScript modules, a dedicated worker and local fonts. Its rules and all moves use complete turns, including a capture. The default profile uses threefold repetition and 50 quiet half-moves after placement. Game results can differ from [history-free graph values](docs/GAME_RULES.md). The [3-against-3 certificate](docs/research/COMPACT_THREE.md) covers a precise endgame domain.
+
+## Run the game locally
+
+Use Node 24, Git and an ordinary Python installation from the project directory. This static preview needs neither a database nor a publisher file. Only the preview folder is served.
+
+```powershell
+node tests/web_rules.mjs
+node tests/search.mjs
+node tests/study.mjs
+node scripts/site.mjs
+& "$HOME\miniconda3\python.exe" -B -m http.server 8100 --bind 127.0.0.1 --directory build/preview
+```
+
+Open [the local preview](http://127.0.0.1:8100/). Stop the server with Ctrl+C. See the [release checks](docs/DEPLOYMENT.md) for isolated browser tests, approved inputs, the production build and rollback.
+
+## Research foundation
+
+[M0](docs/milestones/M0_REPORT.md) · [M1](docs/milestones/M1_REPORT.md) · [M2A](docs/milestones/M2A_REPORT.md) · [M2B cross-checks](docs/research/CROSS_TEACHER_VERIFICATION.md) · [Performance](docs/research/MALOM_BENCHMARKS.md). Restricted M2B witnesses, its full report and the original handoff stay on the owner’s research machine. See [rights](docs/LICENSING.md) and the [research roadmap](docs/ROADMAP.md).
+
+The [Malom API](docs/TABLEBASE_API.md#m2b--standard-ultra-strong-research-binding) is for private functional and aggregate comparison only. The standalone player, training labels and practical strategies have no Malom dependency. The exact teacher for development is egwy7 with its [MIT notice](docs/EGWY7_LICENSE.txt).
 
 ## Exact graph queries
 

@@ -95,3 +95,42 @@ The smaller decoder matched all earlier 8-bit actions. At 4,200 nodes every a12 
 | Conservative reduction and pressure | 57 | 6 | 152 |
 
 Except for plain, rows use the E06 solver. Test each addition separately unless stated. Conservative late move reduction skips one level on late quiet moves below the root, restores full depth on a fail-high. Of 366,849 reductions, 33,549 were reopened. The more aggressive alternative reduced some moves two levels and changed one forced win into a loss. Neither selective approach is sound as a proof algorithm. The approximate pressure bonus evaluates replies with the tiny network, downweights non-captures where a capture exists and favors opportunities for opponent mistakes. Charge every visited child and reply, and abandon the bonus if it would consume more than 16% of the budget. It is not the exact ranking of E08. All these differences warrant paired play and fresh held-out evaluation.
+
+## E11 · Tougher play and component ablation
+
+[Receipt](research/campaign/e11.json). Run `python -B experiments/pairs.py duel --jobs 2 --seconds 600` at 9889b3f followed by `python -B experiments/judge.py duel`. Fixed 12,000 nodes, 16 development openings in both seats against noisy, deeper and earlier from E08. 960 completed games, 885.05 CPU seconds in Node plus 7.5 for native replay and offline scoring. No censored games.
+
+| Model and components | W / D / L | Harm / moves | Wins after a theoretical win |
+|---|---:|---:|---:|
+| Classical | 30 / 33 / 33 | 131 / 2,885 | 30 / 50 |
+| Classical with solver | 33 / 32 / 31 | 109 / 2,762 | 33 / 47 |
+| a12 | 52 / 32 / 12 | 73 / 2,643 | 52 / 65 |
+| a12 with solver | 54 / 31 / 11 | 66 / 2,588 | 54 / 67 |
+| a12 with solver and late reductions | 55 / 31 / 10 | 63 / 2,487 | 55 / 66 |
+| a12 with solver and larger reductions | 58 / 28 / 10 | 61 / 2,480 | 58 / 66 |
+| a12 with solver and 20-point pressure | 52 / 30 / 14 | 83 / 2,595 | 52 / 66 |
+| a12 with solver, conservative reductions and 35-point pressure | 58 / 32 / 6 | 58 / 2,524 | 58 / 68 |
+| a24 with solver and reductions | 56 / 31 / 9 | 51 / 2,223 | 56 / 64 |
+| Linear with solver and reductions | 42 / 30 / 24 | 82 / 2,703 | 42 / 51 |
+
+The combination led practical score here. Its paired advantage over classical with solver was 26.04 points, percentile interval +14.06 to +37.50. Its advantage over a12 with solver was 4.69 points with an interval of −0.52 to +10.42. Solver increments were +2.60 points for classical and +1.56 points for a12, with both intervals crossing zero. This supports a compact hybrid, while uncertainty remains about fine distinctions. A12 with pressure alone deteriorated. These overlapping developmental trials do not count as a fresh test.
+
+## E12 · Testing the play distribution
+
+[Measurements](research/campaign/e12.json). Run `python -B experiments/practice.py --small` before `python -B experiments/practice.py`. Original games use varying opening lengths and a mixture of small standalone search, direct successor play and lapses (seed 3823). The 180-turn collection cutoff simply ends sampling. The M1 ABI validates each complete path. Seed 3833 controls alternatives on early histories and development sampling. Every fifth game supplies validation candidates only. Deduplicate against the previous collections and development openings. Reject families outside the assigned F1 partition before label extraction. No private teacher use. This is supervised learning with additional trajectory sampling.
+
+4,096 games, 236,695 turns and 42,892,836 counted nodes, producing 250,281 further training families and 1,800 witnessed development positions. The outer run including play took 94.39 s. Then `python -B training/practice.py` trained five variants on the 642,620 combined training roots. The original 27,562 validation rows selected epochs. Additional features describe pair overlap, accessible holes, mill exits and blockers. A new invariance test caught the intermediate feature counting the last line instead of shared stones. 00001b/00aa00/00/w and 0000b1/00aa00/00/w must each have two shared stones. Fixed before fitting and tested all 16 maps. Also corrected a diagnostic that read column 44 as a label on 64-feature vectors. All exported float logit errors were below 0.000006. The integer first layer changed one rounded s24 score in 29,976, so use the floating expansion of quantized weights. Training 36.45 s, 549,625,856 peak bytes.
+
+Run `node tests/models.mjs <campaign-dir> g8 g12 g24 s12 s24` and `node tests/compact.mjs <campaign-dir> --extended`. Compare `practice --file practice`, `practice`, `practice-time --file practice --limit 450` via runbench.py. All used E06 and conservative reductions. The additional 20 features helped classification. Accuracy peaked at 87.70% for s24. Time per leaf matters.
+
+| Net | Bytes | 3,200-node errors on 1,800 new / original boards | 24 ms errors / 450 new boards |
+|---|---:|---:|---:|
+| a12 | 698 | 61 / 64 | 8 |
+| a24 | 1,358 | 62 / 63 | 11 |
+| g8 | 478 | 62 / 70 | 13 |
+| g12 | 698 | 58 / 62 | 9 |
+| g24 | 1,358 | 61 / 54 | 11 |
+| s12 | 938 | 53 / 62 | 9 |
+| s24 | 1,838 | 52 / 55 | 10 |
+
+The fixed-time comparison does not establish a clear improvement. Continue with tough paired games. Preleague verified twelve runs of the new panel and its offline replay before scaling.

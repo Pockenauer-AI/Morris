@@ -1,6 +1,7 @@
 // Small MNN1 WDL implementation. Scratch arrays are owned by one dedicated worker.
 import {features} from '../website/search.mjs';
 import {pop} from '../website/rules.mjs';
+import {structure} from './structure.mjs';
 
 export function decode(bytes,fixed=false) {
   const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
@@ -16,7 +17,7 @@ export function decode(bytes,fixed=false) {
     return x;
   };
   const dims=Array.from({length:n},()=>{i+=2;return view.getUint16(i-2,true);});
-  if(dims[0]!==44||dims.at(-1)!==3||n===3&&(dims[1]%4||dims[1]<4||dims[1]>64))throw Error('Dimensions');
+  if(![44,64].includes(dims[0])||dims.at(-1)!==3||n===3&&(dims[1]%4||dims[1]<4||dims[1]>64))throw Error('Dimensions');
   const layers=[];
   for(let l=1;l<n;l++) {
     const d=dims[l-1],h=dims[l],s=array(h),b=array(h),w=array(h*d);
@@ -31,7 +32,7 @@ export function decode(bytes,fixed=false) {
     layers.push({w,b,s,h,d,y:array(h),quantized});
   }
   if(i!==bytes.length)throw Error('MNN1 length');
-  const x=array(44);
+  const x=array(dims[0]);
   function infer(input) {
     for(let l=0;l<layers.length;l++) {
       const {w,b,h,d,y,s,quantized}=layers[l];
@@ -54,6 +55,7 @@ export function decode(bytes,fixed=false) {
     x[32]=+(h>0);x[33]=+(h===1);x[34]=+(u===4);x[35]=+(v===4);
     x[36]=+(x[8]>0);x[37]=+(x[22]>0);x[38]=+(x[8]>=2);x[39]=+(x[22]>=2);
     x[40]=+(x[9]>0);x[41]=+(x[23]>0);x[42]=pop(a&0xff00);x[43]=pop(b&0xff00);
+    if(x.length===64)structure(a,b,h,k,x);
     const y=infer(x),max=Math.max(y[0],y[1],y[2]);
     const loss=Math.exp(y[0]-max),draw=Math.exp(y[1]-max),win=Math.exp(y[2]-max);
     return Math.round((win-loss)/(loss+win+draw)*270+9*Math.min(24,Math.max(-24,y[2]-y[0])));

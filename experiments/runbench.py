@@ -30,7 +30,7 @@ def bounded(command,seconds=400,ram=700):
 if __name__=="__main__":
     p=argparse.ArgumentParser()
     p.add_argument("plan")
-    p.add_argument("--file",choices=["dev","final","pilot","related","flying","policy"],default="dev")
+    p.add_argument("--file",choices=["dev","final","pilot","related","flying","policy","practice"],default="dev")
     p.add_argument("--limit",type=int,default=0)
     p.add_argument("--seconds",type=int,default=400)
     a=p.parse_args()

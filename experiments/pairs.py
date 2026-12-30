@@ -11,7 +11,7 @@ STUDY=json.loads((ROOT/"configs"/"study.json").read_text())
 CONTROLS=["random","capture","craft","shallow","noisy","learned-policy","deeper","earlier"]
 SOURCES=["website/rules.mjs","website/search.mjs","agents/three.mjs","training/infer.mjs",
          "training/features.mjs","experiments/candidates.mjs","experiments/arena.mjs",
-         "agents/practical.mjs","agents/value.mjs"]
+         "agents/practical.mjs","agents/value.mjs","agents/structure.mjs"]
 
 
 def configuration(stage):
@@ -19,6 +19,13 @@ def configuration(stage):
         return dict(candidates=["a24"],nodes=800,count=2,opponents=CONTROLS)
     if stage=="screen":
         return dict(candidates=["classic","linear","v24","a12","a24"],nodes=6000,count=12,opponents=CONTROLS)
+    if stage in ("league","preleague"):
+        trial=stage=="preleague"
+        return dict(candidates=["s12-trap","a12-window"] if trial else [
+            "classic-base","classic-reduce","linear-trap","a12-trap","a12-window",
+            "g12-trap","g24-trap","s12-trap","s24-trap"],
+            nodes=30000 if not trial else 3000,count=16 if not trial else 1,
+            opponents=["deeper","earlier","peer"])
     if stage in ("duel","dueltest"):
         trial=stage=="dueltest"
         return dict(candidates=["a12-trap","classic-base"] if trial else [
@@ -62,8 +69,11 @@ def specification(stage,identity):
     if "-" in identity:
         kind=identity.split("-")[1]
         result["exact"]=kind!="base"
-        result["tuning"]=dict(model=model,reduce=2 if kind=="late" else int(kind in ("reduce","trap")),
-                              aspiration=0,amount=35 if kind=="trap" else 20 if kind=="pressure" else 0)
+        if kind not in ("base","exact","late","reduce","window","trap","pressure"):
+            raise ValueError("Unknown search variant")
+        result["tuning"]=dict(model=model,reduce=2 if kind=="late" else int(kind in ("reduce","trap","window")),
+                              aspiration=65 if kind=="window" else 0,
+                              amount=35 if kind in ("trap","window") else 20 if kind=="pressure" else 0)
     result["token"]=hashlib.sha256(json.dumps({k:v for k,v in result.items() if k!="revision"},
                                             sort_keys=True).encode()).hexdigest()
     return result

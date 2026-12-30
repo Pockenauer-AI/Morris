@@ -58,6 +58,10 @@ function choose(id,n,built) {
     const opts=hybrid(net('v24'),null,9000);
     return p=>picker.choose(p,opts);
   }
+  if(id==='peer') {
+    const opts={...hybrid(net('v24'),null,30000),reduce:1};
+    return practical(opts,solve());
+  }
   if(id==='control-search-1700')return p=>picker.choose(p,{nodes:1700,q:0});
   if(id==='control-search-8500-lapse-10')return (p,r)=>r()<.10?random(p,r):picker.choose(p,{nodes:8500,q:0});
   if(id==='positional-traps')return p=>picker.choose(p,{nodes:4800,q:1,scorer:traps});

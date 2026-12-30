@@ -8,6 +8,16 @@ export const fast=(dir,name,bits=8,fixed=false)=>decode(readFileSync(join(dir,na
 
 export async function extended(plan,dir) {
   const options={};
+  if(plan==='practice'||plan==='practice-time'){
+    const solver=solveThree();
+    for (const id of ['a12','a24','g8','g12','g24','s12','s24']) {
+      const base=hybrid(fast(dir,id),null,plan==='practice'?3200:300000);
+      base.reduce=1;
+      if(plan==='practice-time')base.ms=24;
+      options[id]={...base,agent:practical(base,solver)};
+    }
+    return options;
+  }
   if(plan==='refine'||plan==='stress') {
     const n=plan==='refine'?6000:22500,solver=solveThree();
     const base=hybrid(fast(dir,'a12'),null,n);

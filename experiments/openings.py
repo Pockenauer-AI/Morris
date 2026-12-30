@@ -20,6 +20,8 @@ def prefixes(mode):
     api=Native()
     used=set(load()["family"].tolist())
     used.update(load("active")["family"].tolist())
+    if mode=="final":
+        used.update(load("practice")["family"].tolist())
     panel=[]
     attempts=0
     with Reader(mib=96) as db:

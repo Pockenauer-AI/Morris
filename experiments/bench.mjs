@@ -8,7 +8,7 @@ import {aggregate,quantile} from './metrics.mjs';
 import {canonical} from './symmetry.mjs';
 
 const [dir,file='dev',plan='initial',limit='0']=process.argv.slice(2);
-if (!dir || !['dev','final','pilot','related','flying','policy'].includes(file) || !/^[a-z0-9-]+$/.test(plan))
+if (!dir || !['dev','final','pilot','related','flying','policy','practice'].includes(file) || !/^[a-z0-9-]+$/.test(plan))
   throw Error('Expected external directory and evaluation partition');
 const whole=JSON.parse(readFileSync(join(dir,file+'-roots.json'),'utf8'));
 const rows=+limit?whole.filter((_,i)=>i%Math.round(whole.length/+limit)===0):whole;

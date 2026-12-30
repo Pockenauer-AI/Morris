@@ -13,7 +13,7 @@ export function model(bytes) {
     return x;
   };
   const dims=Array.from({length:n},u16);
-  if (dims[0]!==44||dims.some(x=>x<1||x>256)||![1,3,4].includes(dims[n-1])) throw Error('MNN1 dimensions');
+  if (![44,64].includes(dims[0])||dims.some(x=>x<1||x>256)||![1,3,4].includes(dims[n-1])) throw Error('MNN1 dimensions');
   const layers=[];
   for(let l=1;l<n;l++) {
     const h=dims[l],d=dims[l-1];
