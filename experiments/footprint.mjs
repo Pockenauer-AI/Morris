@@ -58,8 +58,8 @@ report.memory={search:createEngine().bytes,pressure:2*32768+4*28,geometry:3*4*24
   solverConstruction:three.allocated,solverPersistent:three.permanent};
 report.modules={};
 for(const file of ['website/rules.mjs','website/search.mjs','agents/compact.mjs','agents/three.mjs',
-    'agents/practical.mjs','agents/four.mjs','agents/guard.mjs',
+    'agents/practical.mjs','agents/four.mjs','agents/five.mjs','agents/clock.mjs','agents/guard.mjs',
     'website/levels.mjs','website/master.mjs','website/worker.mjs']) {
   report.modules[file]=measure(readFileSync(file));
 }
-writeFileSync(join(dir,'footprint-extended.json'),JSON.stringify(report));
+writeFileSync(join(dir,'footprint-five.json'),JSON.stringify(report));

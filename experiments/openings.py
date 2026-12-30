@@ -12,8 +12,11 @@ import json
 def prefixes(mode):
     study=json.loads((ROOT/"configs"/"study.json").read_text())
     spec=study["finalOpenings" if mode=="final" else "developmentOpenings"]
-    if mode=="audit":
+    if mode in ("audit","extension"):
         spec={"seed":4639,"split":2,"families":32}
+        if mode=="extension":
+            extra=json.loads((ROOT/"configs/endgame-study.json").read_text())["freshCheck"]
+            spec=dict(seed=extra["openingSeed"],split=extra["partition"],families=extra["pairs"])
         if not (OUT/"conclusion.json").is_file():
             raise ValueError("Confirm only after selection")
     if mode=="final" and not (ROOT/"configs"/"contenders.json").is_file():
@@ -24,10 +27,10 @@ def prefixes(mode):
     api=Native()
     used=set(load()["family"].tolist())
     used.update(load("active")["family"].tolist())
-    if mode in ("final","audit"):
+    if mode in ("final","audit","extension"):
         used.update(load("practice")["family"].tolist())
-    if mode=="audit":
-        for key in ("dev","final"):
+    if mode in ("audit","extension"):
+        for key in (("dev","final","audit") if mode=="extension" else ("dev","final")):
             used.update(int(o["family"]) for o in json.loads((OUT/(key+"-openings.json")).read_text()))
     panel=[]
     attempts=0
@@ -69,5 +72,5 @@ def prefixes(mode):
 
 if __name__=="__main__":
     p=argparse.ArgumentParser()
-    p.add_argument("mode",choices=("dev","final","audit"))
+    p.add_argument("mode",choices=("dev","final","audit","extension"))
     prefixes(p.parse_args().mode)

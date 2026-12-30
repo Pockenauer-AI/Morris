@@ -44,4 +44,4 @@ const record={node:process.version,setupMs,coldMs,samplesByStage,decisions:decis
   cpuSeconds:Object.values(process.cpuUsage()).reduce((a,b)=>a+b)/1e6};
 console.log(setupMs,coldMs,record.peakRssKiB);
 for(const [k,v] of Object.entries(samplesByStage))console.log(k,v.after.arrayBuffers,v.after.heapUsed);
-writeFileSync(join(process.argv[2],'retained.json'),JSON.stringify(record));
+writeFileSync(join(process.argv[2],'retained-five.json'),JSON.stringify(record));

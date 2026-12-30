@@ -74,13 +74,15 @@ def game(api,db,watch,opening,seat,decide):
                 status=over,stats=dict(stats))
 
 
-def run(trial):
+def run(trial,extension):
     watch=Watch(580,48<<20,950)
     api=Native()
     name="dev" if trial else "final"
     report=json.loads((ROOT/"configs/release-model.json").read_text())
     tag="fortress-test" if trial else "fortress"
     n=1 if trial else 8
+    if extension:
+        name,tag,n="extension","fortress-five",16
     if not trial:
         chosen=json.loads((OUT/"conclusion.json").read_text())["selected"]
         assert chosen==report["candidate"]
@@ -127,5 +129,8 @@ def run(trial):
 
 if __name__=="__main__":
     p=argparse.ArgumentParser()
-    p.add_argument("--trial",action="store_true")
-    run(p.parse_args().trial)
+    modes=p.add_mutually_exclusive_group()
+    modes.add_argument("--trial",action="store_true")
+    modes.add_argument("--extension",action="store_true")
+    a=p.parse_args()
+    run(a.trial,a.extension)
