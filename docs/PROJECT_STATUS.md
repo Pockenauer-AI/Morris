@@ -1,11 +1,29 @@
 # Project status
 
-The [first public release](https://morris-ai.pages.dev/) is live at revision 674dbf9. Both a complete 52-turn local game and an 18-turn game against Master passed on production Chrome 159. The first screenshot review caught a grid sizing problem that left stone elements too small. Explicit grid tracks fixed it. Browser automation now checks the stone widths while the board is visible. [Deployment and reproduction](DEPLOYMENT.md).
+**[Play Morris](https://morris-ai.pages.dev/) · [Deutsch](https://morris-ai.pages.dev/?lang=de) · [Research report](milestones/M3_M15_REPORT.md) · [Agent comparisons](BEST_AGENTS.md) · [Deployment](DEPLOYMENT.md)**
 
-E01–E05 established reference controls, splits, classical search and supervised pilots. The 1,358-byte quantized v24 and 168-byte linear model advance to more tests. Weights remain research-only until a candidate is selected and reviewed.
+30 December 2026 UTC. M0–M2B remain the foundation. The M3–M15 campaign delivered the playable game, learned search, independent endgames, experiments and launch. M3–M14 are complete within the commissioned scope. M15 is partial because a separate human release review remains outstanding under the roadmap. The owner explicitly authorized this publication, the public disclosure and the selected eligible model.
 
-30 December 2026. M0 through M2B accepted. Baseline 842f6e12653e31ebe76c1c6aa3872bb4ae35e53d pushed to private main. A subset of private evidence and reports stays local by design. The campaign [plan](MASTER_PLAN.md) governs M3–M15.
+| Question | Current answer |
+|---|---|
+| What is live? | Cloudflare Pages Free, `e8dcaf5253442718b813e82a05c0871a2898c049` from private main. [Version-specific link](https://2e46709d.morris-ai.pages.dev/). Later commits concern testing, tooling and reporting. |
+| Which agent? | Master. G12 with 579 parameters, 698 bytes of weights and 23,200 bytes for the entire player before transfer. No inference backend or teacher access. Linear is the smallest competitive learned finalist. |
+| How strong? | At equal budgets 61 wins, 114 draws and 17 losses in 192 games against the other three finalists. On the lower-budget proxy panel 171/20/1. Neither panel measures human strength. |
+| Can it lose? | Yes. Load [this game](../tests/fixtures/master-loss.json) in New game and inspect turn 21. The highest remaining error rate is in placement. |
+| What is exact? | [Nine material pairs](research/FIVE_ENDINGS.md) with no reserves and three through five stones per side. All 61,612,215 symmetry classes checked. Perfect match policy from a fresh history. Other histories and the opening have narrower evidence. |
+| Is the game usable? | Chrome and Firefox tested over public HTTPS, with complete games and 43 offline decisions each. English and German, six difficulties, solo, local two-player and computer matches. The owner-reported Wörgl rendering error is fixed and covered by both language checks. |
+| How are updates published? | One explicitly invoked local release command validates clean main, pushes to [private GitHub](https://github.com/Pockenauer-AI/Morris), uploads the approved files only and verifies production. Pushing research changes alone does not publish. |
 
-Initial host snapshot was 74.96 GiB free SSD, 3,814 MiB RAM available of 15,676 MiB. The RTX 3050 Laptop had 6,005 MiB free VRAM. Recheck before substantial jobs. No acquisition work required.
+## Repository checkpoints
 
-Local research uses CPython 3.12.5, the existing MSVC builds, and Node 24.12. The installed egwy7 MIT notice is preserved in [EGWY7_LICENSE.txt](EGWY7_LICENSE.txt). Two teacher installations are available outside the workspace. Neither is a product dependency.
+The shared integration branch is `main` on the private origin. We retained the local milestone branches for provenance. Only `main` was pushed. The working game first reached Pages from `feature/website` via main, the first G12 release came from `release/production`, and the current game came from `research/five-stone-proof`.
+
+- Research branches under `research/` include `reference-agents`, `benchmark-pipeline`, `classical-search`, `learned-agents`, `compression`, `exact-strategy`, `practical-play`, `search-refinement`, `play-distribution`, `qualification`, `closed-endings`, `five-stone-proof`, `opening-audit`, `opening-matches` and `separate-validation`.
+- Product and reporting branches are `feature/website`, `feature/study-board`, `release/production`, `release/manifest-checks` and `docs/campaign`.
+- Use `git branch --no-merged main` to check for unmerged work, and `git rev-parse main origin/main` after fetching to compare the tips. The published revision stays pinned until an approved website release.
+
+## Durable evidence
+
+[Registry E00–E29](EXPERIMENT_REGISTRY.md) · [decisions](decisions/DECISION_LOG.md) · [opening limits](research/OPENING_STRATEGIES.md) · [resource readings](research/campaign/resources.json) · [rights](LICENSING.md) · [follow-up](NEXT_ACTIONS.md)
+
+Keep the existing external data, archive, models, local-only witnesses, raw traces, publisher file and browser tools in place. The only approved learned asset in Git is [G12](../configs/release-model.json). Local reproductions of the release and fit matched exactly. No Malom data went into learning or deployment. The exact opening strategies remain private experiments. The first release at `674dbf9` exposed a grid sizing problem during screenshot review, now covered by the browser tests. Earlier research and measurements remain in the registry for comparison.

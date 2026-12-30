@@ -1,5 +1,7 @@
 # Morris campaign
 
+**Outcome.** [The game is live](https://morris-ai.pages.dev/). The [campaign report](milestones/M3_M15_REPORT.md) records the frozen selection, independent proof through five stones per side, known losses and release limitations. Use the [current status](PROJECT_STATUS.md) to identify the deployed revision. The following plan preserves the original constraints.
+
 Started 30 December 2026 at 18:53:19 UTC. Absolute stop 23:53:19 UTC. The owner requires an earlier stop if the allowance approaches the reserve. Check the [official usage counters](https://developers.openai.com/codex/app-server/) at least every 10–15 minutes and before new branches. Stop new research by 20% remaining, end optional work at 18%. No parallel agents or paid infrastructure. Preserve 50 GiB free disk.
 
 ## Order and decision rules

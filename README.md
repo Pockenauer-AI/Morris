@@ -2,11 +2,15 @@
 
 How much of a solved game fits in a small standalone player? This project studies Nine Men's Morris (Mühle) against fallible opponents and, separately, asks how little stored knowledge can support a **proved** strategy.
 
-**[Play online](https://morris-ai.pages.dev/)** · [Project status](docs/PROJECT_STATUS.md) · [Agent comparisons](docs/BEST_AGENTS.md) · [Experiment registry](docs/EXPERIMENT_REGISTRY.md) · [Deployment](docs/DEPLOYMENT.md)
+**[Play online](https://morris-ai.pages.dev/)** · [Research report](docs/milestones/M3_M15_REPORT.md) · [Project status](docs/PROJECT_STATUS.md) · [Agent comparisons](docs/BEST_AGENTS.md) · [Experiment registry](docs/EXPERIMENT_REGISTRY.md) · [Deployment](docs/DEPLOYMENT.md)
 
 The [English](https://morris-ai.pages.dev/?lang=en) and [German](https://morris-ai.pages.dev/?lang=de) game runs entirely in the browser. Play the computer on six levels, share a board, or choose two computers and watch. Use the editor for post-placement positions. Export a replay before refreshing to keep a game.
 
-Master combines a 698-byte network, bounded search and independently reconstructed [exact endgames](docs/research/CLOSED_ENDINGS.md). A complete turn includes any capture. The default match profile uses threefold repetition and 50 quiet half-moves after placement. Outcomes can differ from [history-free graph values](docs/GAME_RULES.md). Full-game perfect play has not been established for the standalone player.
+Master combines a 698-byte network, bounded search and independently reconstructed [exact endgames](docs/research/FIVE_ENDINGS.md). With no stones left to place, three through five on each side and a fresh history, the solver can play perfectly. A complete turn includes any capture. The default match profile uses threefold repetition and 50 quiet half-moves after placement. Outcomes can differ from [history-free graph values](docs/GAME_RULES.md).
+
+**Can you beat Master?** Yes. Save [this replay](tests/fixtures/master-loss.json) and load it in New game. On turn 21, White slides f4–g4 and gives up a draw. See [the analysis](docs/research/OPENING_STRATEGIES.md) for a defense and an explanation of how we found the game.
+
+The [campaign summary](docs/milestones/M3_M15_REPORT.md) links the proof, controlled games and measurements. To check the saved results and publication rules using only Python 3.12 and the tracked files, run `python -B tests/test_campaign.py` and `python -B tests/test_release.py` from the repository root.
 
 ## Run the game locally
 

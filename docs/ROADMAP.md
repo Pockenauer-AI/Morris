@@ -1,5 +1,7 @@
 # Provisional milestone gates
 
+The [M3–M15 campaign report](milestones/M3_M15_REPORT.md) records which gates passed, the limits on the proofs and the status of the public release. The [next actions](NEXT_ACTIONS.md) are proposals for a future commission.
+
 Work only on rows covered by the current owner commission. The combined M3–M15 campaign on 30 December 2026 includes the public game and private research history. See the [plan](MASTER_PLAN.md), [results](EXPERIMENT_REGISTRY.md) and [decision log](decisions/DECISION_LOG.md). Independent M1 work does not need a database. M2 rights and storage gates apply before any large transfer.
 
 | Stage | Question and work | Exit evidence |
@@ -7,7 +9,7 @@ Work only on rows covered by the current owner commission. The combined M3–M15
 | M0 · Foundation | What is solved, what can be used, what fits? | [Report](milestones/M0_REPORT.md), specification, audit, research plan, checks and explicit open dependencies |
 | M1 · Rules engine | Build independent deterministic core and slow reference. Separate history adjudication. | Agreed rule vectors, two generators, path counts, replay/undo, fuzz and exhaustive symmetry tests on fixtures, no teacher dependency |
 | M2A · Exact teacher | Qualify the pinned egwy7 graph WDL and decisive distances. | [Report](milestones/M2A_REPORT.md), staged inventory and integrity checks, separate reader, complete 3-vs-3 solution, cross-reader and broad backup checks, benchmarks. |
-| M2B · Ultra-Strong teacher | Qualify Standard Ultra-Strong for local research. | [Report](milestones/M2B_REPORT.md), installed key and sectors, [native parity](research/CROSS_TEACHER_VERIFICATION.md), [handoff](milestones/AUTONOMOUS_RESEARCH_HANDOFF.md). ML and release gates remain open. |
+| M2B · Ultra-Strong teacher | Qualify Standard Ultra-Strong for local research. | Local report `M2B_REPORT.md`, installed key and sectors, [native parity](research/CROSS_TEACHER_VERIFICATION.md), local handoff `AUTONOMOUS_RESEARCH_HANDOFF.md`. ML and release gates remain open. |
 | M3 · References | Separate WDL with progress from Ultra-Strong preferences and optional tie policies. | Complete optimal sets, verified tie handling, conversion and cycle tests, paired reference games. Do not claim Ultra-Strong if teacher unresolved. |
 | M4 · Sampling and evaluation | Freeze canonical splits, streaming labels and match harness. | Replayable samples, zero equivalent-key leakage, control agents, signed WDL assertions, resource ledger and pilot uncertainty |
 | M5 · Classical | Establish heuristic, negamax and iterative search baselines. | Ablations for ordering, transpositions and symmetry at equal compute, first frontier |
