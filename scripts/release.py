@@ -7,7 +7,6 @@ from pathlib import Path
 import subprocess
 import sys
 import time
-import urllib.request
 
 ROOT=Path(__file__).resolve().parents[1]
 BUILD=ROOT/"build"
@@ -98,19 +97,27 @@ def ship():
     check_bundle(commit)
     run("node",WRANGLER,"pages","deploy",str(SITE),"--project-name",PROJECT,
         "--branch","main","--commit-hash",commit,"--commit-message","Morris "+commit[:12],timeout=180)
-    for i in range(16):
-        try:
-            with urllib.request.urlopen(URL,timeout=8) as r:
-                body=r.read()
-            if hashlib.sha256(body).hexdigest()==m["files"]["index.html"]["sha256"]:
+    verify(commit,version)
+
+
+def verify(commit,version):
+    m=check_bundle(commit)
+    os.environ.update(CI="true",WRANGLER_SEND_METRICS="false",WRANGLER_HIDE_BANNER="true",
+                      WRANGLER_LOG_PATH=str(BUILD/"hosting/logs"))
+    for i in range(6):
+        deployments=json.loads(run("node",WRANGLER,"pages","deployment","list","--project-name",PROJECT,
+                                   "--environment","production","--json",output=True,timeout=25))
+        if deployments:
+            dep=deployments[0]
+            if (dep["Branch"]=="main" and dep["Environment"]=="Production" and
+                len(dep["Source"])>=7 and commit.startswith(dep["Source"])):
                 break
-        except OSError:
-            pass
-        time.sleep(3)
+        time.sleep(4)
     else:
         raise RuntimeError("Confirm production propagation before reporting success")
     run("node","tests/browser.mjs",URL,timeout=190)
     receipt={"manifest":m,"browser":json.loads((BUILD/"live-browser.json").read_text()),
+             "deployment":dep["Deployment"],
              "project":PROJECT,"url":URL,"wrangler":version}
     (BUILD/f"deployed-{commit[:12]}.json").write_text(json.dumps(receipt,indent=2),"utf8")
     print("Verified",URL,commit,flush=True)
@@ -120,11 +127,15 @@ if __name__=="__main__":
     p=argparse.ArgumentParser()
     group=p.add_mutually_exclusive_group()
     group.add_argument("--ship",action="store_true",help="Publish reviewed main after local CI")
+    group.add_argument("--verify",action="store_true",help="Verify the already built and deployed revision without uploading")
     group.add_argument("--inventory",action="store_true",help="Print source fingerprints for review only")
     a=p.parse_args()
     if a.inventory:
         print(inputs(),end="")
     elif a.ship:
         ship()
+    elif a.verify:
+        verify(json.loads((BUILD/"public.json").read_text())["commit"],
+               json.loads((WRANGLER.parents[1]/"package.json").read_text())["version"])
     else:
         tests(False)

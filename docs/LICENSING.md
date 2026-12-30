@@ -1,5 +1,13 @@
 # Rights and publication review
 
+## M3–M15 release boundary · 30 December 2026
+
+The owner commissioned a private GitHub repository and a free public static player. The owner confirmed reuse of the Fox & Hen public publisher fields for the same noncommercial publisher. Insert those three values only in the public notice. No upstream binaries, Malom records or strategic labels may leave the research machine. The personal site notice and legal context are separate from licensing of technical assets.
+
+The 2,704-byte egwy7 card retrieved at the pinned revision again matched SHA-256 bb13e3a585436962ce4e34979145e545cddbdf38f07f388083ed3eb9eb8f3418. It declares MIT. The [full notice](EGWY7_LICENSE.txt) from the pinned reader accompanies the research source and static site. The owner approved release of one selected eligible model up to 16 KiB, contingent on evaluation and review. Keep all other weights external. Eligibility requires solely permitted supervision, a recorded source and fingerprint, no per-position corrections or recoverable record store, a generic shared-feature function, a size check and the complete notice. No Malom feedback enters any model, search tuning or training trajectory. Evaluate this decision separately for future data and artifacts.
+
+The browser code, symbols, board texture and game illustrations were created here. Self-hosted Fontsource variable Latin wght files for DM Sans 6.0.2 and Fraunces 6.0.3 have SIL Open Font License 1.1 terms. Preserve the copyright and license in both adjacent text files. [Registry lock](../configs/qa/package-lock.json). Browser QA and CLI dependencies remain development tools. See [deployment](DEPLOYMENT.md).
+
 **Status on 2026-12-29.** This is an engineering record, not a legal opinion. Treat access, permission for local research, permission to distribute, and owner authorization as separate decisions.
 
 | Material | Evidence reviewed | Practical consequence |
