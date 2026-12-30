@@ -9,7 +9,7 @@ import esbuild from '../build/hosting/node_modules/esbuild/lib/main.js';
 export const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 export const web=['app','language','research','study','rules','search','levels','master','parameters','worker'];
 const sources=new Set([...web.map(x=>'website/'+x+'.mjs'),
-  'agents/compact.mjs','agents/three.mjs','agents/practical.mjs']);
+  'agents/compact.mjs','agents/three.mjs','agents/practical.mjs','agents/guard.mjs','agents/four.mjs']);
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const read=f=>readFileSync(join(root,f),'utf8');
 

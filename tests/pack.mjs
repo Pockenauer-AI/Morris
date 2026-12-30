@@ -10,6 +10,7 @@ import {position,result,turns,advance,parse} from '../website/rules.mjs';
 import {weights} from '../website/parameters.mjs';
 import {player} from '../website/master.mjs';
 import {solveThree} from '../agents/three.mjs';
+import {shield} from '../agents/guard.mjs';
 import {practical} from '../agents/practical.mjs';
 
 const dir=process.argv[2],data=JSON.parse(readFileSync('configs/release-model.json'));
@@ -44,11 +45,13 @@ for(const name of networks) {
 }
 if(!dir) {
   const candidate=player(Infinity);
+  const db=solveThree(),check=shield(db);
   const reference=practical({nodes:120000,q:0,maxDepth:16,reduce:1,
-    scorer:weights?decode(Buffer.from(weights,'base64')).value:null},solveThree(),weights?35:0);
-  const sample=[...Array.from({length:18},(_,i)=>boards[(i*1009)%boards.length]),parse('000007/000038/00/w')];
+    scorer:weights?decode(Buffer.from(weights,'base64')).value:null},db,weights?35:0);
+  const sample=[...Array.from({length:18},(_,i)=>boards[(i*1009)%boards.length]),
+    parse('000007/000038/00/w'),parse('000013/080c80/00/w'),parse('000311/0000aa/00/w')];
   for(const p of sample) {
-    const x=reference(p),y=candidate.choose(p);
+    const x=check(p,reference(p)),y=candidate.choose(p);
     for(const k of ['move','score','depth','nodes','leaves','probeHits','graph'])assert.equal(x[k],y[k],k);
   }
   console.log('Fixed-budget full decisions matched',sample.length);

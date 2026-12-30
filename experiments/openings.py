@@ -12,6 +12,10 @@ import json
 def prefixes(mode):
     study=json.loads((ROOT/"configs"/"study.json").read_text())
     spec=study["finalOpenings" if mode=="final" else "developmentOpenings"]
+    if mode=="audit":
+        spec={"seed":4639,"split":2,"families":32}
+        if not (OUT/"conclusion.json").is_file():
+            raise ValueError("Confirm only after selection")
     if mode=="final" and not (ROOT/"configs"/"contenders.json").is_file():
         raise ValueError("Freeze contenders first")
     seed,split,count=spec["seed"],spec["split"],spec.get("families",16)
@@ -20,8 +24,11 @@ def prefixes(mode):
     api=Native()
     used=set(load()["family"].tolist())
     used.update(load("active")["family"].tolist())
-    if mode=="final":
+    if mode in ("final","audit"):
         used.update(load("practice")["family"].tolist())
+    if mode=="audit":
+        for key in ("dev","final"):
+            used.update(int(o["family"]) for o in json.loads((OUT/(key+"-openings.json")).read_text()))
     panel=[]
     attempts=0
     with Reader(mib=96) as db:
@@ -62,5 +69,5 @@ def prefixes(mode):
 
 if __name__=="__main__":
     p=argparse.ArgumentParser()
-    p.add_argument("mode",choices=("dev","final"))
+    p.add_argument("mode",choices=("dev","final","audit"))
     prefixes(p.parse_args().mode)

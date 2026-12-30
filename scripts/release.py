@@ -40,7 +40,7 @@ def inputs():
     files=sorted(p for p in (ROOT/"website").rglob("*") if p.is_file() and p.name!=".gitkeep")
     files+=[ROOT/n for n in ("docs/EGWY7_LICENSE.txt","scripts/site.mjs","scripts/bundle.mjs",
         "configs/contenders.json","configs/release-model.json","agents/three.mjs",
-        "agents/practical.mjs","agents/compact.mjs")]
+        "agents/practical.mjs","agents/compact.mjs","agents/guard.mjs","agents/four.mjs")]
     if any(p.is_symlink() for p in files):
         raise RuntimeError("Do not follow symlinks in release sources")
     return "".join(f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.relative_to(ROOT).as_posix()}\n" for p in files)
