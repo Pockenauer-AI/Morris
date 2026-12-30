@@ -1,6 +1,6 @@
 // File import is local. Rebuild every state and discard untrusted annotations.
 import {position,pop,parse,text,result,replay,notation} from './rules.mjs';
-export const samples=['000112/0000c4/00/w','000105/010202/00/w'];
+export const samples=['000112/0000c4/00/w','000105/010202/00/w','000013/080c80/00/w','000311/0000aa/00/w'];
 export function masksOf(p) {
   return p.side?[p.b,p.a]:[p.a,p.b];
 }

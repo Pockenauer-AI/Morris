@@ -27,7 +27,9 @@ button:not(:disabled):active,.primary:active{transform:translateY(1px)}
 .icon{padding:0;min-height:40px;width:40px;background:transparent;border-color:transparent;border-radius:50%}
 .icon svg{width:22px;height:22px}
 #language{font-size:.84rem;font-weight:700;letter-spacing:.04em}
-#locale{border:1px solid var(--rule);padding:8px 14px;border-radius:10px;background:var(--ivory);color:var(--ink)}
+#locale,#blackLevel{border:1px solid var(--rule);padding:8px 14px;border-radius:10px;background:var(--ivory);color:var(--ink)}
+#opponentSetting{margin-top:12px;padding:12px 0 0;gap:8px;font-size:.91rem;font-weight:650}
+#blackLevel{max-width:57%;font-size:.87rem;font-weight:550;padding:9px 5px}
 #difficulty .picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
 #difficulty label{min-height:43px}
 html[lang=de] .reading h1{font-size:clamp(2rem,3.55vw,3rem)}
@@ -188,6 +190,9 @@ footer a{color:inherit}
 .paper tbody tr:last-child td{font-weight:680}
 .paper .examples{justify-content:start;flex-wrap:wrap;margin:20px 0}
 .paper .examples button{flex:none;padding:10px 15px;border-color:#cddacf;background:#fdfbf4}
+#studies{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#studies button{min-height:40px;padding:5px 8px}
+#blank{grid-column:span 2}
 .paper{overflow-wrap:break-word}
 .bars{margin:24px 0;background:var(--ivory);border:1px solid var(--rule);padding:22px;border-radius:16px}
 .bars figcaption{font-weight:680;margin-bottom:16px}
@@ -197,6 +202,30 @@ footer a{color:inherit}
 .bars meter::-webkit-meter-bar{background:#eeeae0;border:none}
 .bars meter::-webkit-meter-optimum-value{background:var(--pine);border-radius:8px}
 .bars meter::-moz-meter-bar{background:var(--pine);border-radius:8px}
+.facts,.puzzles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:26px auto}
+.facts{border-block:1px solid var(--rule);padding-block:22px}
+.facts div{display:grid;gap:6px;align-content:start;color:var(--muted);font-size:.92rem}
+.facts b{font:570 clamp(1.7rem,4vw,2.4rem)/1.2 var(--serif);letter-spacing:-.05em;color:var(--pine)}
+#measures{margin-block:18px 0}
+#measures button{padding:9px 16px;flex:auto;background:var(--ivory);border:1px solid var(--rule);border-radius:10px;font-size:.92rem}
+#measures button[aria-pressed=true]{color:var(--ivory);background:var(--pine);border-color:var(--pine)}
+#plot{margin-top:10px}
+#plot div{grid-template-columns:5em minmax(0,1fr) 4em}
+#plot p{font-size:.9rem;color:var(--muted);margin:18px 0 0}
+.puzzles{grid-template-columns:1fr 1fr}
+.puzzles button{gap:14px;padding:13px;border:1px solid var(--rule);border-radius:14px;background:var(--ivory);text-align:left;justify-content:start;font-size:1rem}
+.puzzles button:hover{border-color:var(--pine)}
+.puzzles button svg:first-child{width:88px;height:88px;flex-shrink:0}
+.puzzles button .go{margin-left:auto;margin-right:3px;flex-shrink:0}
+@media(max-width:670px){
+  .puzzles{gap:10px;grid-template-columns:1fr}
+  .puzzles button svg:first-child{width:68px;height:68px}
+  .facts{gap:7px}
+  .facts b{font-size:clamp(1.3rem,5vw,1.7rem)}
+  .facts div{font-size:clamp(.73rem,2.87vw,.9rem)}
+  #measures button{font-size:.85rem;padding:8px 7px}
+  #plot{padding:15px}
+}
 .guide{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:34px}
 .guide article{padding:22px;border-radius:16px;background:var(--ivory);border:1px solid var(--rule)}
 .guide h2{font-size:1.55rem;margin-top:18px}

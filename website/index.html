@@ -117,7 +117,13 @@
         <label><input type="radio" name="brush" value="2">Erase</label>
       </div>
     </fieldset>
-    <div class="examples"><button type="button" id="blank">Clear</button><button type="button" id="sampleWin">Win in 25</button><button type="button" id="sampleDraw">Hold a draw</button></div>
+    <div class="examples" id="studies">
+      <button type="button" id="sampleDraw">Hold a draw</button>
+      <button type="button" id="sampleWin">Win in 25</button>
+      <button type="button" id="sampleBlock">Win in 9</button>
+      <button type="button" id="sampleFly">Win in 33</button>
+      <button type="button" id="blank">Clear</button>
+    </div>
     <fieldset><legend>To move</legend><div class="picks">
       <label><input type="radio" name="mover" value="0" checked>White</label>
       <label><input type="radio" name="mover" value="1">Black</label>
@@ -164,7 +170,7 @@
   <div data-locale="de" hidden><p class="eyebrow">Über diese Seite</p><h1>Impressum &amp; Datenschutz</h1></div>
   <div id="owner"><p data-locale="en">Private development version. Publisher details pending.</p><p data-locale="de" hidden>Private Entwicklungsversion ohne veröffentlichte Kontaktdaten.</p></div>
   <div data-locale="en" lang="en">
-  <h2>Local play</h2><p>The game, history and computer searches run in your browser. Refreshing clears the game. A replay is saved only when you choose Export. This site uses no analytics, accounts, advertising or application cookies. Fonts are served with the game.</p>
+  <h2>Local play</h2><p>The game, history and computer searches run in your browser. Refreshing clears the game. A replay is saved only when you choose Export. Switching languages updates the address in your browser. This site uses no analytics, accounts, advertising or application cookies. Fonts are served with the game.</p>
   <h2>Hosting</h2><p>When you request the site, Cloudflare processes network details such as your IP address and browser information to deliver the files and protect the service. No moves are sent to a game server. See <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare’s privacy policy</a> for processing locations, retention and international safeguards.</p>
   <p>The publisher’s legitimate interest is to provide a secure, working site under Article 6(1)(f) GDPR. The publisher keeps no separate visitor log. If you send an email, your message and contact details are used to answer it and kept only as long as needed for the correspondence or legal obligations.</p>
   <p>Contact the publisher to request access, correction, erasure, restriction or portability where applicable, or to object to processing. You can also contact the <a href="https://dsb.gv.at/">Austrian Data Protection Authority</a>.</p>
@@ -193,14 +199,19 @@
       <label><input type="radio" name="color" value="0" checked><i class="stone light"></i>White</label>
       <label><input type="radio" name="color" value="1"><i class="stone dark"></i>Black</label>
     </div></fieldset>
-    <fieldset id="difficulty"><legend>Computer strength</legend><div class="picks">
+    <fieldset id="difficulty"><legend id="levelCaption">Computer strength</legend><div class="picks">
       <label><input type="radio" name="level" value="beginner">Beginner</label>
       <label><input type="radio" name="level" value="gentle">Easy</label>
       <label><input type="radio" name="level" value="regular">Normal</label>
       <label><input type="radio" name="level" value="club">Club</label>
       <label><input type="radio" name="level" value="expert">Expert</label>
       <label><input type="radio" name="level" value="master" checked>Master</label>
-    </div><p id="explain">The deepest search. Best for experienced players.</p></fieldset>
+    </div><p id="explain">The deepest search. Best for experienced players.</p>
+    <label class="setting" id="opponentSetting" hidden>Black strength<select id="blackLevel" name="blackLevel">
+      <option value="same">Same as White</option><option value="beginner">Beginner</option>
+      <option value="gentle">Easy</option><option value="regular">Normal</option>
+      <option value="club">Club</option><option value="expert">Expert</option><option value="master">Master</option>
+    </select></label></fieldset>
     <button class="primary" value="start">Start game <svg aria-hidden="true"><use href="#arrow"/></svg></button>
     <div class="studyLinks"><button type="button" id="editor">Set up a board</button><button type="button" id="load">Open replay</button></div>
     <input id="upload" type="file" accept=".json,application/json" hidden>

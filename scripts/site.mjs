@@ -70,7 +70,9 @@ for (const name of assets) {
         assert.ok(text.includes('./'+file));
         text=text.replaceAll('./'+file,'./'+names[file]);
       }
-      text=text.replace('</head>','  <meta name="revision" content="'+buildID+'">\n</head>');
+      const size=agent.reduce((n,f)=>n+compiled.files.get(f).length,0);
+      text=text.replace('</head>','  <meta name="revision" content="'+buildID+'">\n'+
+        '  <meta name="agent-size" content="'+size+'">\n</head>');
       if(pub) text=inject(text);
     }
     assert.ok(!reject.test(text),'Forbidden release content in '+name);

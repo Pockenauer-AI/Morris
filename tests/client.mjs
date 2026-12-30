@@ -88,9 +88,11 @@ export async function probe(page,context,workerName) {
   metrics.meanDepth=metrics.depth/(boards.length-metrics.solved);
   assert.equal(observations[1].decision.graph,26);
   assert.equal(observations[2].decision.graph,0);
-  assert.equal(observations.at(-2).decision.graph,26);
-  assert.equal(observations.at(-1).decision.graph,0);
-  assert.ok(metrics.solved>=4);
+  for(const [index,rank] of [26,0,34,10].entries()) {
+    assert.equal(observations[1+index].decision.graph,rank);
+    assert.equal(observations.at(index-4).decision.graph,rank);
+  }
+  assert.ok(metrics.solved>=8);
   return metrics;
 }
 

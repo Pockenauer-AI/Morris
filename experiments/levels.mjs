@@ -5,11 +5,11 @@ import {casual} from '../website/levels.mjs';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 const [dir,file]=process.argv.slice(2);
-if(!['steps','steps2','steps3','champion','interim'].includes(file))throw Error('Study name');
+if(!['steps3','champion'].includes(file))throw Error('Use steps3 or champion for the release levels');
 const engine=createEngine(),start=performance.now();
 const seed=4253;
 let master;
-if(file==='champion'||file==='interim') master=(await import('../website/master.mjs')).player();
+if(file==='champion') master=(await import('../website/master.mjs')).player();
 const pairs=master?[['master','expert']]:[
   ['beginner','random'],['capture','beginner'],['gentle','beginner'],['gentle','capture'],
   ['regular','gentle'],['club','gentle'],['club','regular'],['expert','club']];

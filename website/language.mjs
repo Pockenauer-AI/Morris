@@ -17,6 +17,8 @@ const dictionary={
   'Close':'Schließen','Game mode':'Spielmodus','Play computer':'Gegen KI','Two players':'Zu zweit','Watch AI':'KI gegen KI',
   'Play as':'Deine Farbe','Computer strength':'Spielstärke','Beginner':'Einstieg','Easy':'Leicht',
   'Normal':'Normal','Club':'Verein','Expert':'Experte','Master':'Meister','Start game':'Spiel starten',
+  'Black strength':'Spielstärke Schwarz','Same as White':'Wie Weiß',
+  'Win in 33':'Sieg in 33 Zügen','Win in 9':'Sieg in 9 Zügen',
   'Language':'Sprache','Show coordinates':'Koordinaten anzeigen','Show legal points':'Mögliche Züge zeigen',
   'Show last move':'Letzten Zug zeigen','High contrast':'Hoher Kontrast',
   'Restart this game?':'Partie neu starten?',

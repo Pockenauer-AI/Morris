@@ -104,6 +104,7 @@ try {
   await snapshot('tablet',820,1080);
   await click('#language');
   assert.equal(await page.locator('html').getAttribute('lang'),'de');
+  assert.equal(new URL(page.url()).searchParams.get('lang'),'de');
   assert.equal(await page.locator('#status').textContent(),'Weiß am Zug');
   assert.equal(await page.locator('#new').innerText(),'Neues Spiel');
   await snapshot('start-de',320,705);
@@ -112,6 +113,10 @@ try {
   assert.equal(await page.locator('#setupTitle').textContent(),'Neues Spiel');
   assert.ok(await page.locator('#setup').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
   await snapshot('setup-de',390,844);
+  await click('label:has(input[name="mode"][value="watch"])');
+  assert.equal(await page.locator('#levelCaption').innerText(),'Spielstärke Weiß');
+  assert.equal(await page.locator('#blackLevel option:checked').innerText(),'Wie Weiß');
+  await snapshot('watch-de',320,705);
   await page.keyboard.press('Escape');
   await click('nav a[href="#rules"]');await page.locator('#rules').waitFor();
   assert.equal(await page.locator('#rules h1:visible').textContent(),'So geht Mühle');
@@ -174,7 +179,13 @@ try {
     assert.equal(await page.locator('#white .role').textContent(),title);
     await waitPly(1);
   }
-  await setup('watch','gentle');await waitPly(2);await click('#suggest');
+  await click('#new');await click('label:has(input[name="mode"][value="watch"])');
+  await click('label:has(input[name="level"][value="gentle"])');
+  await page.locator('#blackLevel').selectOption('expert');
+  await click('#chooseForm .primary');
+  assert.equal(await page.locator('#white .role').innerText(),'Easy');
+  assert.equal(await page.locator('#black .role').innerText(),'Expert');
+  await waitPly(2);await click('#suggest');
   await page.waitForTimeout(950);await waitPly(2);
   await click('#suggest');await waitPly(3);
   await setup('local');
@@ -250,12 +261,32 @@ try {
   await click('nav a[href="#research"]');await page.locator('#research').waitFor();
   await snapshot('research',1100,900);
   assert.match(await page.locator('#research h1').textContent(),/strong/);
+  assert.equal(await page.locator('meta[name=agent-size]').getAttribute('content'),String(manifest.agent.bytes));
+  assert.equal(await page.locator('#plot meter').count(),4);
+  assert.equal(await page.locator('#plot meter').last().getAttribute('value'),'67');
+  const audit=JSON.parse(readFileSync('docs/research/campaign/confirm.json'))['confirm-summary'];
+  const matches=['classic-reduce','linear-trap','a12-trap'].flatMap(id=>
+    ['won','drawn','lost'].map(k=>String(audit.opponents[id].clusters.reduce((sum,c)=>sum+c[k],0))));
+  assert.deepEqual(await page.locator('#equal tbody td').allTextContents(),matches);
+  await click('#measures [data-metric="won"]');
+  assert.equal(await page.locator('#plot meter').last().getAttribute('value'),'171');
+  await click('#measures [data-metric="bytes"]');
+  assert.equal(await page.locator('#plot meter').last().getAttribute('value'),'15093');
   await click('#language');
   assert.match(await page.locator('#research h1').textContent(),/stark/);
   await snapshot('research-de',320,705);
   await click('#research button[data-puzzle="1"]');
   await page.locator('#editPanel').waitFor();
   assert.equal(await page.locator('#whiteTotal').textContent(),'3');
+  await click('#sampleBlock');
+  assert.equal(await page.locator('#whiteTotal').textContent(),'4');
+  assert.equal(await page.locator('#blackTotal').textContent(),'4');
+  await click('#sampleFly');
+  assert.equal(await page.locator('#whiteTotal').textContent(),'3');
+  await click('#applyEdit');await click('#suggest');
+  await page.locator('#insight').waitFor();
+  assert.match(await page.locator('#insight').textContent(),/Weiß gewinnt in 33 Zügen/);
+  await click('#new');await click('#editor');
   await click('#cancelEdit');await click('#language');
   await click('footer a[href="#about"]');await page.locator('#owner').waitFor();
   if(manifest.public) {
@@ -299,6 +330,25 @@ try {
   metrics.requests=Array.from(new Set(metrics.requests)).sort();
   for(const name of Object.values(manifest.names))assert.ok(metrics.requests.includes('/'+name));
   assert.deepEqual(metrics.errors,[]);
+  // Visit without a locale parameter with a German browser. Then verify that
+  // the explicit choice survives a reload and takes priority over the default.
+  const german=await browser.newContext({locale:'de-AT',viewport:{width:375,height:720}});
+  const fresh=await german.newPage();
+  fresh.setDefaultTimeout(5000);
+  fresh.on('pageerror',e=>metrics.errors.push(e.message));
+  await fresh.goto(url+'#about',{timeout:20000});
+  await fresh.locator('#about h1:visible').waitFor();
+  assert.equal(await fresh.locator('html').getAttribute('lang'),'de');
+  if(manifest.public)assert.ok((await fresh.locator('#owner').innerText()).includes('W\u00f6rgl, Österreich'));
+  await fresh.locator('#language').click();
+  assert.equal(new URL(fresh.url()).searchParams.get('lang'),'en');
+  await fresh.reload({timeout:20000});
+  await fresh.locator('#about h1:visible').waitFor();
+  assert.equal(await fresh.locator('html').getAttribute('lang'),'en');
+  if(manifest.public)assert.ok((await fresh.locator('#owner').innerText()).includes('W\u00f6rgl, Austria'));
+  await german.close();
+  assert.deepEqual(metrics.errors,[]);
+  metrics.germanLocaleAndReload=true;
   console.log('Passed',metrics.browser,metrics.readyMs,metrics.masterFirstReply,metrics.games,metrics.requests.length);
   await context.close();
 } finally {

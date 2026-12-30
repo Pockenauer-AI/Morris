@@ -9,7 +9,7 @@ const names=[word('White'),word('Black')],tones=['light','dark'];
 const xy=R.points.map(t=>[62+(t.charCodeAt(0)-97)*96,62+(7-Number(t[1]))*96]);
 const coord=i=>xy[i].join(' ');
 const board=$('board'),squares=$('squares');
-const modes={mode:'solo',color:0,level:'master'};
+const modes={mode:'solo',color:0,level:'master',blackLevel:'same'};
 let states=[R.position()],moves=[],p=states[0],source=null,pending=[],tip=null;
 let levelInfo='',paused=false,failure=false,focus=2,sideAI=false;
 let worker=null,ticket=0,timer=0,waiting=null,sound=false,audio;
@@ -18,6 +18,7 @@ const reviewing=()=>cursor!==null;
 const cap=s=>word(({beginner:'Beginner',gentle:'Easy',regular:'Normal',club:'Club',expert:'Expert',master:'Master'})[s]);
 const bot=side=>modes.mode==='watch'||(modes.mode==='solo'&&modes.color!==side);
 const watcher=()=>modes.mode==='watch';
+const botLevel=side=>watcher()&&side===1&&modes.blackLevel!=='same'?modes.blackLevel:modes.level;
 const onBoard=()=>!$('play').hidden&&!document.querySelector('dialog[open]');
 const namespace='http://www.w3.org/2000/svg';
 
@@ -100,7 +101,7 @@ function request(hint=false) {
       timer=setTimeout(finish,Math.max(0,(hint?0:watcher()?770:430)-(performance.now()-begin)));
     };
     timer=setTimeout(()=>{if(id===ticket) interrupted();},8500);
-    worker.postMessage({id,p,level:hint?'master':modes.level,seed:seed^Math.imul(moves.length+1,1442695)});
+    worker.postMessage({id,p,level:hint?'master':botLevel(p.side),seed:seed^Math.imul(moves.length+1,1442695)});
   } catch {interrupted();}
 }
 function schedule() {
@@ -264,7 +265,7 @@ function rack(i,end) {
   const stones=R.pop(mine?p.a:p.b)+(mine&&pending.length&&p.h?1:0);
   row.classList.toggle('current',mine&&!end);
   row.querySelector('strong').textContent=watcher()?names[i]:bot(i)?'Computer':modes.mode==='solo'?tr('You','Du'):names[i];
-  row.querySelector('.role').textContent=bot(i)?cap(modes.level):modes.mode==='solo'?names[i]:tr('Player ','Spieler ')+(i+1);
+  row.querySelector('.role').textContent=bot(i)?cap(botLevel(i)):modes.mode==='solo'?names[i]:tr('Player ','Spieler ')+(i+1);
   row.querySelector('.stock').textContent=remain?remain+tr(' left',' übrig'):stones+tr(' in play',' im Spiel');
   const display=remain||stones;
   const rack=row.querySelector('.rack');
@@ -343,7 +344,7 @@ function render() {
   else if (tip!=null) prompt=tr('Suggested move · ','Vorschlag · ')+R.notation(tip);
   else if (reviewing()) prompt=cursor?names[states[cursor-1].side]+tr(' played ',' spielte ')+R.notation(moves[cursor-1]):tr('Starting position','Ausgangsstellung');
   else if (paused&&watcher()) prompt=tr('Paused. Resume to continue the game.','Pause. Mit „Weiter“ geht die Partie weiter.');
-  else if (sideAI) prompt=cap(modes.level)+tr(' is thinking…',' denkt nach …');
+  else if (sideAI) prompt=cap(botLevel(p.side))+tr(' is thinking…',' denkt nach …');
   $('status').textContent=title;
   $('prompt').textContent=prompt;
   $('insight').textContent=insight;
@@ -404,25 +405,29 @@ function setupChange() {
   const elements=$('chooseForm').elements;
   $('difficulty').hidden=elements.mode.value==='local';
   $('colors').hidden=elements.mode.value!=='solo';
+  const duel=elements.mode.value==='watch';
+  $('opponentSetting').hidden=!duel;
+  $('levelCaption').textContent=duel?tr('White strength','Spielstärke Weiß'):word('Computer strength');
   $('explain').textContent=({
     beginner:tr('Mostly plays at random. Try making your first mill.','Spielt meist zufällig. Probiere deine erste Mühle.'),
     gentle:tr('Often overlooks threats and sometimes takes an open mill.','Übersieht oft Gefahren und nutzt gelegentlich eine offene Mühle.'),
     regular:tr('Checks each move, without planning your reply.','Bewertet jeden Zug, ohne deine Antwort einzuplanen.'),
     club:tr('Plans a short sequence and looks for tactics.','Plant kurze Zugfolgen und erkennt taktische Chancen.'),
     expert:tr('Looks deeper for threats and counterplay.','Sucht tiefer nach Drohungen und Gegenangriffen.'),
-    master:tr('The deepest search. Best for experienced players.','Die tiefste Suche. Für erfahrene Spieler.')
+    master:tr('Deep search and solved endgames. For experienced players.','Tiefe Suche und gelöste Endspiele. Für erfahrene Spieler.')
   })[elements.level.value];
 }
 $('new').onclick=()=>{
   $('fileError').hidden=true;
   const elements=$('chooseForm').elements;
-  for(const name of ['mode','color','level']) elements[name].value=modes[name];
+  for(const name of ['mode','color','level','blackLevel']) elements[name].value=modes[name];
   setupChange();dialog('setup');
 };
 $('chooseForm').onchange=setupChange;
 function saveSettings() {
   const form=new FormData($('chooseForm'));
   modes.mode=form.get('mode');modes.color=Number(form.get('color'));modes.level=form.get('level');
+  modes.blackLevel=form.get('blackLevel');
 }
 $('chooseForm').onsubmit=event=>{
   event.preventDefault();
@@ -515,6 +520,8 @@ $('editor').onclick=()=>{
 $('blank').onclick=()=>setDraft(R.position());
 $('sampleWin').onclick=()=>setDraft(R.parse(samples[0]));
 $('sampleDraw').onclick=()=>setDraft(R.parse(samples[1]));
+$('sampleFly').onclick=()=>setDraft(R.parse(samples[2]));
+$('sampleBlock').onclick=()=>setDraft(R.parse(samples[3]));
 $('cancelEdit').onclick=()=>{
   draft=null;render();schedule();$('new').focus({preventScroll:true});
 };
