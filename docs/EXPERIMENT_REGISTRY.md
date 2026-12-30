@@ -78,3 +78,20 @@ Sample 64 witnessed placement and 64 witnessed movement roots, drawn and with 2â
 | a24 | 1,358 | 794 | 64 / 111 / 76 |
 
 The smaller decoder matched all earlier 8-bit actions. At 4,200 nodes every a12 and a24 action also matched between generic, unrolled and integer-input paths. Laptop throughput varied greatly between runs. On a12 the three measured throughputs were 776,021, 795,771 and 799,790 nodes/s. The corresponding a24 values were 598,051, 512,392 and 352,144. Retain the simpler 8-bit format for safety and total bytes, including decode logic. Expanding the training set or moving to a much larger runtime is difficult to justify given the 4-bit losses, E05 cost trend and the results for small 8-bit models.
+
+## E10 Â· Selective search and standalone pressure
+
+[Receipt](research/campaign/e10.json). At 9889b3f run `node tests/search.mjs`, `node tests/practical.mjs`, `python -B tests/test_pairs.py`. Benchmark plans `refine` and `stress --limit 450`, each a12 int8 at 6,000 nodes (full development set) and 22,500 (every fourth). Before scaling, a synthetic low-material placement at 000003/000008/22/w exposed the missing hand case in a new leaf shortcut. A win at depth one scored 312. The corrected leaf checks the **total** first and scores 29,999. All 80 comparisons with plain minimax passed. During the paired pilot a variable shared with an opponent loop caused a contender name mismatch. The decoder rejected p64 as a WDL net before any duelcheck games ran. Renamed the variable, verify the model identity and SHA-256, added a regression and ran 24 new games as dueltest. E08 used its own original contender name and generic decoder. No E08 results used this new path.
+
+| Test | 6k errors / 1,800 | 22.5k errors / 450 | Unique defenses or conversions correct / 180 at 6k |
+|---|---:|---:|---:|
+| Plain a12 | 66 | 9 | 151 |
+| Plus exact E06 | 65 | 9 | 151 |
+| Plus narrow window, retry failures | 61 | 5 | 151 |
+| Conservative late reduction | 56 | 6 | 151 |
+| Earlier and larger reduction | 55 | 10 | 148 |
+| Structural threats bonus | 61 | 9 | 151 |
+| Two-turn pressure alone | 60 | 8 | 149 |
+| Conservative reduction and pressure | 57 | 6 | 152 |
+
+Except for plain, rows use the E06 solver. Test each addition separately unless stated. Conservative late move reduction skips one level on late quiet moves below the root, restores full depth on a fail-high. Of 366,849 reductions, 33,549 were reopened. The more aggressive alternative reduced some moves two levels and changed one forced win into a loss. Neither selective approach is sound as a proof algorithm. The approximate pressure bonus evaluates replies with the tiny network, downweights non-captures where a capture exists and favors opportunities for opponent mistakes. Charge every visited child and reply, and abandon the bonus if it would consume more than 16% of the budget. It is not the exact ranking of E08. All these differences warrant paired play and fresh held-out evaluation.
