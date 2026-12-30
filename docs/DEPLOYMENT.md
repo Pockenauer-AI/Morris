@@ -2,7 +2,31 @@
 
 Cloudflare Pages Free static hosting at [morris-ai.pages.dev](https://morris-ai.pages.dev/). HTTPS, project `morris-ai`, production branch `main` on [private GitHub](https://github.com/Pockenauer-AI/Morris). Never serve the repository root. The [Free limits](https://developers.cloudflare.com/pages/platform/limits/) include 500 builds/month, 20,000 files and a 25 MiB maximum per asset. [Git integration](https://developers.cloudflare.com/pages/get-started/git-integration/) supports private repositories. Wrangler 4.177.0 confirmed Pages access on 30 December 2026. Verify owner disclosures and the final output before publication. Keep credentials outside Git, logs and client assets.
 
-## Verified G12 delivery
+## Current verified release · 30 December 2026
+
+[Public game](https://morris-ai.pages.dev/) · [deployment-specific address](https://2e46709d.morris-ai.pages.dev/) · [production receipt](research/campaign/public-five.json) · [independent rebuild](research/campaign/reproduction.json)
+
+Production revision `e8dcaf5253442718b813e82a05c0871a2898c049` on `main`, version `4d6f2750a6b94dcedf7e`. Output `build/site/builds/4d6f2750a6b94dcedf7e/public`. Later private work covers scientific evidence, extra testing and documentation. No further public release is needed for those changes.
+
+| Measurement | Chrome 159 | Firefox 162 |
+|---|---:|---:|
+| Initial page ready including network idle | 1,294 ms | 1,102 ms |
+| Cold worker including delivery and one rejected request | 256 ms | 92 ms |
+| First measured search after worker startup | 83 ms | 153 ms |
+| Warm search median / p95 | 65 / 69 ms | 145 / 200 ms |
+| Slowest measured solved response including construction | 155 ms | 402 ms |
+| First game response with UI delay | 466 ms | 744 ms |
+| Exact parity / offline decisions | 43 / 43 | 43 / 43 |
+
+The two emitted player files total 23,200 B raw and 11,963 B in measured HTTPS response bodies. The eight gameplay assets total 179,162 B raw and 117,460 B delivered. All eleven served assets with the three notices total 189,000 B raw and 121,806 B delivered. The additional 436 B header configuration takes the build to 189,436 B. Local per-file gzip and Brotli estimates for the entire build were 121,291 and 114,657 B. They are separate from the actual measurements. Values exclude HTTP headers and connection overhead. Browser Resource Timing used a controlled same-origin reload of each asset, with byte length and digest verified. These are measurements on one laptop and connection.
+
+Both browsers played the 52-turn local match, watched all 57 turns of the solved study, and completed an 18-turn game against Master. No missing assets, outside requests, console errors or time-limited divergences. Both checked English and German including Wörgl. The 320–1440 CSS pixel checks used emulated viewports. No physical phone or Safari measurement. A [further live test](../tests/challenge.mjs) independently drove Black against Master, disconnected after White's first turn, confirmed all 30 White choices, and exported and reloaded the [60-turn counterexample](../tests/fixtures/master-loss.json) in each browser.
+
+The initial verification after upload still saw the intact previous release at the main hostname. The check rejected its revision. A second `--verify` succeeded without uploading again. The [readiness probe](../tests/readiness.mjs) now waits only when it receives a well-formed earlier revision, then requires the exact HTML digest before starting browser QA. Local stale-response, malformed-response and mixed-body checks passed. The new probe also matched the live page. A different hostname, bad status or changed same-revision bytes fail immediately.
+
+To check the historical release on the Windows research machine, run `python -B scripts/reproduce_release.py` after installing the pinned tooling and providing the confirmed publisher record. It exports only the 30 reviewed inputs and package lock from the pinned commit, checks the installed esbuild versions, and builds in fresh ignored scratch. No tablebase, research paths, GPU, hidden weights, general account configuration or hosted credentials are required. The digest of **every file**, including header instructions, matched the deployed manifest. The test reuses the installed build tool and confirmed notice. No independent installation was required.
+
+## Earlier G12 delivery
 
 The [first G12 release](https://13c8bb5b.morris-ai.pages.dev/) corresponds to `abe6a65f46ffb11712e6307f4de06315cd8b825e`. [Production receipt](research/campaign/production.json), version directory `4bf4e82a974d9dc5f957`. The output contains 11 served assets plus 436 bytes of header instructions, 182,282 bytes total. The eight gameplay assets total 172,008 raw bytes including both fonts and 19,026 bytes for the rules and worker together. Same-origin reloads with response digest checks measured 114,746 B in Chrome and 114,704 B in Firefox, including 10,088 B for the player. All 11 bodies including separate notices totaled 119,092 / 119,050 B. Encoded bodies exclude HTTP headers, connection costs and subsequent cached traffic. We used Resource Timing because first-request worker byte accounting was inconsistent in the automation protocol.
 

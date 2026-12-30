@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-30",
+  "arm": "Independent sensitivity panel. No model selection, training or tuning.",
+  "reason": "Earlier F1 roots had no direct split overlap but 213 of 3600 appeared among implicit child queries for an experimental policy. Require a disjoint buffer in both directions.",
+  "reference": "e8dcaf5253442718b813e82a05c0871a2898c049",
+  "sources": "Prior F1 and pilot all splits, active, practice, pilot/dev/practice/related/flying/policy action sets, registered standalone match and practice logs available locally.",
+  "exclusion": "Disallow the same family, any parent and any child of that prior collection. No two chosen roots share a family or are direct neighbors. Prior in-tree transient search nodes are not a logged corpus. No attempt to remove every multi-hop relation.",
+  "rules": "std-graph-v1, complete atomic turns, no past moves, decision-only scoring",
+  "partition": 2,
+  "seed": 6133,
+  "games": 6800,
+  "synthetic": 14000,
+  "counts": {
+    "legal-placement": 400,
+    "legal-move": 400,
+    "setup-placement": 200,
+    "setup-move": 200
+  },
+  "generation": "Fresh legal trajectories, at most one position per game. Independent synthetic boards. Placement plies 15 to 17. Movement with at least one player above five pieces. Random order within each stratum before checking eligibility. Reject all terminal roots. Generate more trajectories with the next deterministic seed if the requested strata are infeasible.",
+  "contenders": [
+    "g12-trap",
+    "a12-trap",
+    "linear-trap",
+    "classic-reduce"
+  ],
+  "protocol": "Current Master with a fixed 120000-node budget and the three frozen E14 comparison builds. Compute decisions in isolated Node processes prior to labeling. Check every child's exact backup, legal set and parent orientation. Fixed seed stratified paired resampling by root. No pooled inference with E14.",
+  "nodes": 120000,
+  "bootstrap": 10000,
+  "resamplingSeed": 6137
+}
