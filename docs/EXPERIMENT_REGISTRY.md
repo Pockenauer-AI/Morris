@@ -65,3 +65,16 @@ All learned contenders also had E06. The a12 minus v24 score interval spans −1
 Run `python -B tests/test_pressure.py` then `python -B experiments/pressure.py pilot` and `python -B experiments/pressure.py dev`. Seed 3413. The independent graph control returns only shortest winning or longest losing moves in decisive states. At draws it ranks the entire exact safe set. Compare neutral seeded safe selection, losing reply fraction, weighted immediate mistakes and bounded two-decision pressure. The model puts 10% on uniform, 25% on capture preference and 65% on a softmax of static move appeal. For the last method add a continuation on the two most likely correct replies. For each of these maximize immediate weighted hazard over all safe responses. Ignore unexpanded replies beyond their immediate effect. Exact WDL still governs all of our choices. This control uses the local egwy7 teacher and cannot run in the standalone client.
 
 Sample 64 witnessed placement and 64 witnessed movement roots, drawn and with 2–10 outcome-preserving actions. Seven distinct fixed proxy decisions per root, no match history. Score a success when the reply gives up graph WDL by its first or second decision. After a correct first reply all four methods use the same second-action rule. Counts in order were 81/176, 145/252, 152/261, 150/277 out of 896 first/within-two decisions. The last method improved the within-two rate by 11.27 points over neutral, opening-cluster bootstrap 95% interval +7.48 to +15.40. Against 2,400-node search alone this went from 10/128 to 20/128. Opponent probabilities are assumptions and success here is an opportunity, not a match win or human error probability. No reinforcement learning or private comparison signals were needed.
+
+## E09 · How far to compress
+
+[Receipt](research/campaign/e09.json). Run `python -B training/four.py`, `node tests/compact.mjs <campaign-dir>`, and bench plans `four` and `integer --limit 450`. Per-output signed 4-bit weight quantization with 32-bit biases and scales. Test ordinary rounding and optional train-only mean correction on 8,192 rows, seed 3581. A separate generic unpacker matched the compact decoder on 29,976 scores per model. The alternative integer first dot product also matched at the final rounded score on these cases. There is no global numerical bound from this test. Hidden layers and softmax remain floating point.
+
+| Model | 8-bit bytes | 4-bit bytes | Validation harm at 1,800 nodes, 8 / 4 / corrected 4 bits |
+|---|---:|---:|---:|
+| Linear | 168 | 102 | 84 / 127 / 126 |
+| v24 | 1,358 | 794 | 70 / 73 / 82 |
+| a12 | 698 | 416 | 74 / 82 / 84 |
+| a24 | 1,358 | 794 | 64 / 111 / 76 |
+
+The smaller decoder matched all earlier 8-bit actions. At 4,200 nodes every a12 and a24 action also matched between generic, unrolled and integer-input paths. Laptop throughput varied greatly between runs. On a12 the three measured throughputs were 776,021, 795,771 and 799,790 nodes/s. The corresponding a24 values were 598,051, 512,392 and 352,144. Retain the simpler 8-bit format for safety and total bytes, including decode logic. Expanding the training set or moving to a much larger runtime is difficult to justify given the 4-bit losses, E05 cost trend and the results for small 8-bit models.

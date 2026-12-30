@@ -30,7 +30,7 @@ const timed={
 };
 const configs=plan==='initial'?initial:plan==='timed'?timed:plan==='fixed'?{
   smooth:{nodes:9000,q:0},deep:{nodes:36000,q:0},tactical:{nodes:36000,q:2}}:
-  await (await import('./candidates.mjs')).variants(plan,dir);
+  await (await import('./variants.mjs')).extended(plan,dir);
 const engine=createEngine();
 const run={plan,file,limit:+limit,node:process.version,bytes:engine.bytes,results:{}};
 for(const [id,opts] of Object.entries(configs)) {
