@@ -1,0 +1,14 @@
+{
+  "profile": "std-match-v1",
+  "judge": "std-graph-v1",
+  "split": "morris-f1-1009",
+  "validation": {"seed":2001,"witness":1200,"setup":600},
+  "test": {"seed":2002,"witness":2400,"setup":1200},
+  "training": {"seed":2003,"policy_witness":14000,"policy_setup":6000},
+  "developmentOpenings": {"seed":4013,"split":1},
+  "finalOpenings": {"seed":4027,"split":2,"families":32},
+  "pairedPanel": ["control-search-1700","control-search-8500-lapse-10","positional-traps"],
+  "analysis": {"maxPlies":600,"cluster":"opening with both seats and all opponents","bootstrap":10000,"seed":6011},
+  "selection": "Prefer lower validation harm and higher paired conversion against development controls at comparable resource budgets. No retuning on test.",
+  "practicalThreshold": "Treat fewer than two percentage points in paired match score as inconclusive unless a material safety or cost improvement justifies selection."
+}
