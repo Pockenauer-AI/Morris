@@ -1,6 +1,7 @@
 // Forward certificate verifier, deliberately unaware of the reverse solver and its indices.
 #include "engine/rules.hpp"
 #include "engine/symmetry.hpp"
+#include <bit>
 #include <chrono>
 #include <filesystem>
 #include <fstream>
@@ -22,36 +23,45 @@ void require(bool ok,const char* why) {
 struct Proof {
     Bytes ranks,picks,reduced,outcomes;
     std::vector<std::uint32_t> row;
-    std::vector<std::uint16_t> column;
-    std::vector<Position> roots;
-    std::vector<std::uint32_t> offset;
+    std::vector<Mask> leaders;
+    // One bit per possible column and one directory entry per 64 columns.
+    // Stream the roots in native mask order without keeping millions of boards.
+    std::vector<std::uint64_t> present;
+    std::vector<std::uint32_t> before;
+    std::uint32_t size=0;
     std::uint64_t raw=0;
     int a=0,b=0;
     std::string name;
     static constexpr std::uint32_t empty=std::numeric_limits<std::uint32_t>::max();
     void read(Bytes& data,const Path& file) {
-        require(std::filesystem::file_size(file)==roots.size(),"wrong stream length");
-        data.resize(roots.size());
+        require(std::filesystem::file_size(file)==size,"wrong stream length");
+        data.resize(size);
         std::ifstream in(file,std::ios::binary);
         require(bool(in.read(reinterpret_cast<char*>(data.data()),std::streamsize(data.size()))),"short read");
+    }
+    std::uint32_t index(std::uint32_t pos) const {
+        const auto mask=std::uint64_t(1)<<(pos%64);
+        const auto word=present.at(pos/64);
+        require((word&mask)!=0,"nonrepresentative successor");
+        return before[pos/64]+std::popcount(word&(mask-1));
     }
 };
 
 struct Checks {
     // Enumerate masks by integer value and canonicalize through M1, independently
     // of the solver's combinatorial ranks, point maps and orbit weights.
-    std::vector<Mask> sets[2];
+    std::vector<Mask> sets[3];
     std::vector<unsigned short> id;
-    Proof files[2][2];
+    Proof files[3][3];
     Checks():id(1u<<24,65535) {
         for(Mask mask=0;mask<=board_mask;++mask) {
             int k=std::popcount(mask);
-            if(k!=3&&k!=4)continue;
+            if(k<3||k>5)continue;
             auto& v=sets[k-3];
             id[mask]=static_cast<unsigned short>(v.size());
             v.push_back(mask);
         }
-        require(sets[0].size()==2024&&sets[1].size()==10626,"set counts");
+        require(sets[0].size()==2024&&sets[1].size()==10626&&sets[2].size()==42504,"set counts");
     }
     void load(int a,int b,const Path& dir) {
         auto& f=files[a-3][b-3];
@@ -64,23 +74,30 @@ struct Checks {
             bool minimum=true;
             for(int s=1;s<16&&minimum;++s)minimum=Symmetry(s).transform_mask(x)>=x;
             if(!minimum)continue;
-            const auto base=std::uint32_t(f.offset.size());
+            const auto base=std::uint32_t(f.leaders.size()*right.size());
             f.row[id[x]]=base;
-            f.offset.resize(f.offset.size()+right.size(),Proof::empty);
+            f.leaders.push_back(x);
+            f.present.resize((base+right.size()+63)/64,0);
             for(auto y:right) {
                 if(x&y)continue;
                 Position p{{x,y},{0,0},0};
                 if(canonical(p).position!=p)continue;
-                f.offset[base+id[y]]=std::uint32_t(f.roots.size());
-                f.roots.push_back(p);
+                const auto k=base+id[y];
+                f.present[k/64]|=std::uint64_t(1)<<(k%64);
                 int fixes=0;
                 for(int s=0;s<16;++s)fixes+=Symmetry(s).transform(p)==p;
                 require(fixes&&16%fixes==0,"invalid stabilizer");
                 f.raw+=16/fixes;
             }
         }
+        for(const auto word:f.present) {
+            f.before.push_back(f.size);
+            f.size+=std::popcount(word);
+        }
         const auto rightCount=[b](std::uint64_t n) {
-            return b==3?n*(n-1)*(n-2)/6:n*(n-1)*(n-2)*(n-3)/24;
+            std::uint64_t c=1;
+            for(int j=1;j<=b;++j)c=c*(n-j+1)/j;
+            return c;
         };
         require(f.raw==left.size()*rightCount(24-a),"physical orbit coverage");
         f.read(f.ranks,dir/(f.name+".rank"));
@@ -92,8 +109,13 @@ struct Checks {
     static int utility(int v) {return v>0?1000-v:v<0?-1000-v:0;}
     void check_sector(Proof& f) {
         std::uint64_t edges=0,terminal=0,images=0;
-        for(std::size_t i=0;i<f.roots.size();++i) {
-            Position p=f.roots[i];
+        const auto& right=sets[f.b-3];
+        std::uint32_t i=0;
+        for(std::size_t word=0;word<f.present.size();++word)
+        for(auto bits=f.present[word];bits;bits&=bits-1,++i) {
+            const auto kslot=std::uint32_t(word*64+std::countr_zero(bits));
+            require(f.index(kslot)==i,"rank directory");
+            Position p{{f.leaders.at(kslot/right.size()),right[kslot%right.size()]},{0,0},0};
             Moves list;
             generate(p,list);
             const int v=value(f.ranks[i]),j=f.picks[i];
@@ -116,12 +138,13 @@ struct Checks {
                         require(status(p)==Status::material_loss,"capture sink");
                         child=-1;code=2;
                     } else {
-                        require(a>=3&&a<=4&&b>=3&&b<=4,"outside domain");
+                        require(a>=3&&a<=5&&b>=3&&b<=5,"outside domain");
                         const auto& g=files[a-3][b-3];
                         auto q=canonical_relative(p);
+                        require(!g.row.empty(),"unloaded material sector");
                         auto base=g.row.at(id[q.us]);
                         require(base!=Proof::empty,"unseen mover");
-                        const auto index=g.offset.at(base+id[q.them]);
+                        const auto index=g.index(base+id[q.them]);
                         require(index<g.ranks.size(),"unseen successor");
                         child=value(g.ranks[index]);
                         code=g.reduced[index];
@@ -164,21 +187,30 @@ struct Checks {
                 }
             }
         }
+        require(i==f.size&&images==32ull*f.size,"incomplete coverage");
         std::cout<<"{\"sector\":\""<<f.name<<"\",\"literal\":"<<2*f.raw<<",\"checks\":"<<images
-                 <<",\"terminal\":"<<terminal<<",\"classes\":"<<f.roots.size()<<",\"turns\":"<<edges<<"}\n";
+                 <<",\"terminal\":"<<terminal<<",\"classes\":"<<f.size<<",\"turns\":"<<edges<<"}\n";
     }
     void verify(const Path& dir,int stop) {
         const auto t=Clock::now();
-        for(int a:{3,4})for(int b:{3,4})if(a+b<=stop+5)load(a,b,dir);
-        for(int a:{3,4})for(int b:{3,4})if(a+b<=stop+5)check_sector(files[a-3][b-3]);
+        for(int a:{3,4,5})for(int b:{3,4,5}) {
+            const int layer=std::max(a,b)==5?std::min(a,b)+1:a+b-5;
+            if(layer<=stop)load(a,b,dir);
+        }
+        // Check the two ends of the order first so corruption fixtures fail fast.
+        check_sector(files[0][0]);
+        for(int a:{5,4,3})for(int b:{5,4,3}) {
+            auto& f=files[a-3][b-3];
+            if(a+b>6&&!f.ranks.empty())check_sector(f);
+        }
         std::cout<<"{\"seconds\":"<<std::chrono::duration<double>(Clock::now()-t).count()<<"}\n";
     }
 };
 }
 int main(int argc,char** argv) try {
-    require(argc==3,"verify_endings <directory> <1, 2 or 3>");
+    require(argc==3,"verify_endings <directory> <level 1..6>");
     const int limit=std::stoi(argv[2]);
-    require(limit>=1&&limit<=3,"level");
+    require(limit>=1&&limit<=6,"level");
     Checks checker;
     checker.verify(argv[1],limit);
     return 0;

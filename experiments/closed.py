@@ -1,8 +1,9 @@
-"""Generate, validate and measure teacher-free 3/4-stone endgame artifacts."""
+"""Generate, validate and measure independent three to five stone endgames."""
 from common import OUT,ROOT,Watch,save
 from pairs import digest
 import argparse
 import json
+import math
 import subprocess
 import psutil
 import time
@@ -47,20 +48,26 @@ def native(name,args,seconds,watch,fail=False):
 
 
 def run(level,solver_only):
-    watch=Watch(660,128<<20,1350)
+    large=level>=5
+    watch=Watch(2130 if large else 710,(440 if large else 150)<<20,2050 if large else 1350)
     directory=OUT/("closed-"+str(level))
     directory.mkdir(exist_ok=True)
     args=[str(directory),str(level)]
     record=dict(level=level,solverSource=digest(ROOT/"agents/endings.cpp"))
-    report=native("endings",args,160,watch)
+    report=native("endings",args,380 if large else 160,watch)
     record["solver"]=report
-    sectors=["33","34","43","44"][:[0,1,3,4][level]]
+    sectors=["33","34","43","44","35","53","45","54","55"][:[0,1,3,4,6,8,9][level]]
     for s,row in zip(sectors,report["report"][:-1],strict=True):
         assert row["sector"]==s and row["classes"]==row["win"]+row["draw"]+row["loss"]
-        assert row["physical"]=={"33":2691920,"34":12113640,"43":12113640,"44":10626*4845}[s]
+        a,b=map(int,s)
+        assert row["physical"]==math.comb(24,a)*math.comb(24-a,b)
         for kind in ("rank","pick","reduced","outcome"):
             path=directory/(s+"."+kind)
             assert path.stat().st_size==row["classes"]
+            if level>=4 and max(a,b)<=4:
+                # All earlier streams must remain byte-identical to the independent audit.
+                prior=json.loads((ROOT/"docs/research/campaign/endings.json").read_text())
+                assert digest(path)==prior["closed-3"]["files"][s][kind]["sha256"]
         if s=="33":
             assert (row["win"],row["draw"],row["loss"],row["turns"])==(140621,269,28736,9304570)
             assert (directory/"33.rank").read_bytes()==(ROOT/"build/teacher/values.packed").read_bytes()
@@ -68,9 +75,19 @@ def run(level,solver_only):
         save(directory/"pilot.json",record)
         return
     record["verifierSource"]=digest(ROOT/"tests/verify_endings.cpp")
-    record["checker"]=native("verify_endings",args,250,watch)
+    record["checker"]=native("verify_endings",args,1100 if large else 320,watch)
+    checked={x["sector"]:x for x in record["checker"]["report"][:-1]}
+    assert set(checked)==set(sectors)
+    for row in report["report"][:-1]:
+        r=checked[row["sector"]]
+        assert r["literal"]==2*row["physical"] and r["terminal"]==row["blocked"]
+        assert r["turns"]==row["turns"] and r["classes"]==row["classes"]
+        assert r["checks"]==32*r["classes"]
     record["negative"]={}
-    for s,kind in [("33","rank"),("33","pick"),("33","reduced"),("33","outcome"),(sectors[-1],"pick")]:
+    tests=[("33","rank"),("33","pick"),("33","reduced"),("33","outcome"),(sectors[-1],"pick")]
+    if large:
+        tests=[(sectors[-1],kind) for kind in ("rank","pick","reduced","outcome")]
+    for s,kind in tests:
         path=directory/(s+"."+kind)
         data=path.read_bytes()
         try:
@@ -79,7 +96,7 @@ def run(level,solver_only):
         finally:
             path.write_bytes(data)
         watch.check()
-    path=directory/"33.rank"
+    path=directory/((sectors[-1] if large else "33")+".rank")
     data=path.read_bytes()
     try:
         path.write_bytes(data[:-1])
@@ -96,7 +113,7 @@ def run(level,solver_only):
 
 if __name__=="__main__":
     p=argparse.ArgumentParser()
-    p.add_argument("level",type=int,choices=[1,2,3])
+    p.add_argument("level",type=int,choices=range(1,7))
     p.add_argument("--solver-only",action="store_true")
     a=p.parse_args()
     run(a.level,a.solver_only)

@@ -22,7 +22,10 @@ using Count=std::uint64_t;
 using Clock=std::chrono::steady_clock;
 using Path=std::filesystem::path;
 constexpr U full=(1u<<24)-1;
-constexpr int groups[4][2]={{3,3},{3,4},{4,3},{4,4}};
+// Every pair of orientations is solved together, only after all of its
+// possible capture children. Slot numbers use 27 bits even in 5 against 5.
+constexpr int groups[9][2]={{3,3},{3,4},{4,3},{4,4},{3,5},{5,3},{4,5},{5,4},{5,5}};
+constexpr int endOfLevel[7]={0,1,3,4,6,8,9};
 
 void check(bool valid,const char* why) {
     if(!valid) throw std::runtime_error(why);
@@ -33,7 +36,10 @@ int pull(U& x) {
     return i;
 }
 U bit(int i) {return 1u<<i;}
-int kind(int a,int b) {return (a-3)*2+(b-3);}
+int kind(int a,int b) {
+    constexpr int byPair[3][3]={{0,1,4},{2,3,6},{5,7,8}};
+    return byPair[a-3][b-3];
+}
 int orient(int v) {return !v?0:(v>0?-1-v:1-v);}
 int quality(int v) {return v>0?512-v:v<0?-512-v:0;}
 
@@ -82,7 +88,7 @@ struct Diagram {
 
 struct Pieces {
     int stones=0;
-    U choose[25][5]{};
+    U choose[25][6]{};
     std::vector<U> set,reps,first,ops;
     std::vector<std::array<Small,16>> image;
     U rank(U men) const {
@@ -97,7 +103,7 @@ struct Pieces {
     explicit Pieces(int count):stones(count) {
         for(int i=0;i<25;++i) {
             choose[i][0]=1;
-            for(int k=1;k<=std::min(i,4);++k)choose[i][k]=choose[i-1][k-1]+choose[i-1][k];
+            for(int k=1;k<=std::min(i,5);++k)choose[i][k]=choose[i-1][k-1]+choose[i-1][k];
         }
         for(U x=bit(count)-1;x<=full;) {
             check(rank(x)==set.size(),"colex");
@@ -105,7 +111,7 @@ struct Pieces {
             const U low=x&(~x+1U),next=x+low;
             x=next|(((x^next)>>2)/low);
         }
-        check(set.size()==choose[24][count],"piece count");
+        check(set.size()==choose[24][count]&&set.size()<65536,"piece count");
         image.resize(set.size());first.resize(set.size());ops.resize(set.size());
         for(U i=0;i<set.size();++i) {
             U best=U(set.size());
@@ -172,11 +178,11 @@ struct Sector {
 };
 
 struct Solver {
-    Pieces three{3},four{4};
-    Sector sectors[4];
+    Pieces three{3},four{4},five{5};
+    Sector sectors[9];
     // Bucket d records a proposed win or forced loss in d completed turns.
     std::array<std::vector<U>,127> bucket;
-    const Pieces& deck(int n) {return n==3?three:four;}
+    const Pieces& deck(int n) {return n==3?three:n==4?four:five;}
     void event(Sector& s,U id,bool win,int d) {
         check(d>=0&&d<int(bucket.size()),"distance overflow");
         if(win) {
@@ -184,7 +190,7 @@ struct Solver {
             if(d>=current)return;
             current=Octet(d);
         }
-        bucket[d].push_back(id|(U(s.type)<<27)|(U(win)<<29));
+        bucket[d].push_back(id|(U(s.type)<<27)|(U(win)<<31));
     }
     int child(const Sector& s,U us,U them,bool capture) const {
         int n=s.b->stones-int(capture);
@@ -223,8 +229,8 @@ struct Solver {
         for(int d=0;d<int(bucket.size());++d) {
             for(U item:bucket[d]) {
                 const U id=item&((1u<<27)-1);
-                const bool win=(item>>29)!=0;
-                Sector& s=sectors[item>>27&3];
+                const bool win=(item>>31)!=0;
+                Sector& s=sectors[item>>27&15];
                 if(s.value[id])continue; // a faster winning continuation was found
                 s.value[id]=Value(win?d+1:-d-1);
                 const int mass=s.work[id].orbit;
@@ -292,8 +298,9 @@ struct Solver {
     void solve(const Path& dir,int stop) {
         const auto start=Clock::now();
         for(int range=1;range<=stop;range++) {
-            int from=range==1?0:range==2?1:3;
-            int to=range==1?0:range==2?2:3;
+            int from=endOfLevel[range-1],to=endOfLevel[range]-1;
+            for(int i=from;i<=to;++i)
+                check(kind(groups[i][0],groups[i][1])==i,"dependency order");
             for(int i=from;i<=to;++i)seeds(i);
             propagate();
             for(int i=from;i<=to;++i)emit(i,dir);
@@ -304,9 +311,9 @@ struct Solver {
 }
 
 int main(int argc,char** argv) try {
-    if(argc!=3)throw std::invalid_argument("endings <existing scratch directory> <1, 2 or 3>");
+    if(argc!=3)throw std::invalid_argument("endings <existing scratch directory> <level 1..6>");
     const int limit=std::stoi(argv[2]);
-    check(limit>=1&&limit<=3&&std::filesystem::is_directory(argv[1]),"bad arguments");
+    check(limit>=1&&limit<=6&&std::filesystem::is_directory(argv[1]),"bad arguments");
     Solver solver;
     solver.solve(argv[1],limit);
     return 0;
