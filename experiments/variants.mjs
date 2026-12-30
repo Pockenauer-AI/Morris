@@ -8,6 +8,16 @@ export const fast=(dir,name,bits=8,fixed=false)=>decode(readFileSync(join(dir,na
 
 export async function extended(plan,dir) {
   const options={};
+  if(plan.startsWith('scale-')) {
+    const id=plan.slice(6);
+    if(!['a12','a24','g12','g24','s12','s24'].includes(id))throw Error('Scale identity');
+    const solver=solveThree();
+    for (const nodes of [30000,120000,240000]) {
+      const base={...hybrid(fast(dir,id),null,nodes),maxDepth:16,reduce:1};
+      options[id+'-'+nodes]={...base,amount:35,agent:practical(base,solver,35)};
+    }
+    return options;
+  }
   if(plan==='practice'||plan==='practice-time'){
     const solver=solveThree();
     for (const id of ['a12','a24','g8','g12','g24','s12','s24']) {

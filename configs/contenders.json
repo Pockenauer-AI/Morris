@@ -1,0 +1,38 @@
+{
+  "candidates": [
+    "g12-trap",
+    "a12-trap",
+    "linear-trap",
+    "classic-reduce"
+  ],
+  "nodes": 120000,
+  "count": 32,
+  "opponents": [
+    "control-search-1700",
+    "control-search-8500-lapse-10",
+    "positional-traps"
+  ],
+  "hashes": {
+    "website/rules.mjs": "33df40bfb4fe091dcb2a09970c77d85a41844c960154b6328956131e98a0ebec",
+    "website/search.mjs": "6ac48d0f9e2be8c2798214f9f8e9c9e3d9fc5ebfbec7f94c235f201db46c97b5",
+    "agents/three.mjs": "a135b0ba5d697f9dcb4a6fa1a194fc4462b5020c69dcdca4a6ae164d59366e47",
+    "training/infer.mjs": "af732c7f91b3860fc38482a563a5fab3d2d3ff2b99b4b405fda4dbe37cffa0a8",
+    "training/features.mjs": "2e536f48d71791364dcb4da5fe6c65a6b6f4b759fe95e61117b3c6fc4a7f5910",
+    "experiments/candidates.mjs": "1c1fe5a914ec0aea48f6cbfcc87007db92e67e465569e4843598bff85130b171",
+    "experiments/arena.mjs": "145c913361aba1992eca254a3f69010ba0f3ef1d72892c742b8ccf5b6543efda",
+    "agents/practical.mjs": "28736fc0f7eb3713151d07eb85c59992c5188320aa2b15f8e99444ce492a486e",
+    "agents/value.mjs": "2a44a392de9e29dd3d79093841c464c4dfa96a7f957f38463acaa3f6e15cdcb6",
+    "agents/structure.mjs": "b51b66cda48e15e70e9408aa07d8040b8a6dedab017936572d4ca8620f96d88d",
+    "experiments/blind.mjs": "56c92173112d2998a2b9253b012ee8385e6aceba24f74e898e21aad2cb5ea50d",
+    "experiments/metrics.mjs": "207087ce7bbf3c0651c44253a56e00c534c3784f1e16d2a616ce11ee6a1233aa",
+    "experiments/score-blind.mjs": "8f44ce53284c9f2474ca40a093778016359c7d018081e7892cd6fac6c3b59bd2",
+    "experiments/holdout.py": "d4c2a9b3215d4260eed22dcc67aa476f80b665bbf63695510fd77d9eb25d092d",
+    "experiments/judge.py": "0cc14e4681826e02cc706602cc8ff362ce8d6f2d6e15f4d4f6b710af06765122",
+    "configs/study.json": "fcb7352655cfb7706933b134d8e4b965a9be86b973e326aa9af7732d6b2de257",
+    "linear": "00cfa453e6eebf9a9012dc282d6b2a9b2b7692c42d0df0f612033c8cd7909239",
+    "a12": "0c2c4431ed3beaff31e875fb8cbff762b9607d1e83e6ce74837785d29155783e",
+    "g12": "64bed591d781d90b7672885ed550221f9f6489b8abea7ec6b5c220ee3874bfa4"
+  },
+  "selection": "Locked 120k comparison. Keep candidates within 0.02 of the highest paired panel score. Prefer fewer blind WDL errors then fewer win to loss errors then smaller serialized model. Require a clear score or safety gain over the best comparable classical control for learned release. No subsequent tuning on F1 test.",
+  "diagnostics": "Also report held-out classifier confusion and game-cluster bootstrap, an exact opponent stress test on first 8 final paired openings for the selected agent and the consecutive public difficulty tests. These do not select a model."
+}
