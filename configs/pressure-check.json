@@ -1,0 +1,26 @@
+{
+  "source": "e8dcaf5253442718b813e82a05c0871a2898c049",
+  "test": "Isolate the 35-point pressure preference from otherwise identical G12 without pressure. No search retuning, no changes to final panels.",
+  "split": 2,
+  "seed": 6257,
+  "count": 32,
+  "openingTurns": [
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13
+  ],
+  "nodes": 120000,
+  "opponentNodes": 12000,
+  "maxPlies": 600,
+  "protocol": [
+    "Keep the model, reductions, three-through-five solver and match handling fixed. Use the same total node cap, with pressure cost charged against it. No time ceiling applies to individual search decisions.",
+    "Use fresh drawn F1 test families outside recorded training and prior opening panels. Each legal prefix is played with both colors. The first pair is a smoke test, included once in the full panel.",
+    "First play both variants against a common 12000-node G12. Also play them directly against one another at equal nodes. No book, no teacher during play.",
+    "Report game points, graph harm, distance progress, draws defended and paired opening bootstrap intervals. Treat a noisy difference as unresolved and keep the original selection. No automatic deployment or training on this diagnostic."
+  ]
+}
