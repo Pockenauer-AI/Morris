@@ -65,14 +65,46 @@ def site_directory(m):
     return site
 
 
-def check_bundle(commit):
+def check_bundle(commit,expected=None):
     m=json.loads(PUBLIC.read_text())
     site=site_directory(m)
-    require(m["public"] and m["commit"]==commit,"Wrong production identity")
-    files={p.relative_to(site).as_posix():p for p in site.rglob("*") if p.is_file()}
-    require(m["files"].keys()==files.keys(),"Unexpected public files")
-    for n,p in files.items():
-        require(not p.is_symlink() and hashlib.sha256(p.read_bytes()).hexdigest()==m["files"][n]["sha256"],n)
+    require(m["public"] is True and m["commit"]==commit,"Wrong production identity")
+    require(expected is None or expected==m,"Manifest changed after review")
+    approved=json.loads((ROOT/"configs/release-model.json").read_text("utf8"))
+    require(approved["approved"] is True and
+            m["model"]=={k:approved[k] for k in ("candidate","bytes","sha256")},"Wrong approved model")
+    # This independent list also catches an unexpected entry added to both
+    # the output directory and its machine-generated manifest.
+    fixed={"index.html","_headers","mark.svg","egwy7.txt",
+           "fonts/dm-sans.woff2","fonts/fraunces.woff2","fonts/dm-sans-OFL.txt","fonts/fraunces-OFL.txt"}
+    modules=("rules.mjs","worker.mjs","app.mjs","style.css")
+    names=m["names"]
+    require(set(names)==set(modules),"Wrong client modules")
+    packed=json.dumps({n:names[n] for n in modules},separators=(",",":")).encode()
+    require(hashlib.sha256(packed).hexdigest()[:20]==m["version"],"Wrong content version")
+    for name in modules:
+        stem,ext=name.split(".")
+        require(re.fullmatch(stem+r"-[a-f0-9]{16}\."+ext,names[name]),"Wrong asset name")
+    entries={}
+    for p in site.rglob("*"):
+        require(not p.is_symlink() and p.resolve()==p,"Output must be local and unlinked")
+        n=p.relative_to(site).as_posix()
+        if p.is_dir():
+            require(n=="fonts","Unexpected output directory")
+        else:
+            require(p.is_file(),"Unexpected output entry")
+            entries[n]=p
+    require(m["files"].keys()==entries.keys()==fixed|set(names.values()),"Unexpected public files")
+    for n,p in entries.items():
+        info=m["files"][n]
+        require(0<p.stat().st_size==info["bytes"]<1024*1024,"Wrong asset size")
+        digest=hashlib.sha256(p.read_bytes()).hexdigest()
+        require(digest==info["sha256"],"Wrong asset digest")
+        if n not in fixed:
+            require(n.split("-")[1][:16]==digest[:16],"Wrong asset fingerprint")
+    for key in ("bytes","gzip","br"):
+        require(sum(x[key] for x in m["files"].values())==m["site"][key],"Wrong site size")
+        require(sum(m["files"][names[n]][key] for n in modules[:2])==m["agent"][key],"Wrong player size")
     return m
 
 
@@ -89,10 +121,13 @@ def browsers(where):
 
 
 def tests(public):
+    run(sys.executable,"-B","tests/test_release.py")
     for name in ("web_rules","metrics","search","study","practical","history","pack","bundle","readiness"):
         run("node",f"tests/{name}.mjs")
     run("node","scripts/site.mjs",*(["--public"] if public else []))
+    reviewed=check_bundle(git("rev-parse","HEAD")) if public else None
     browsers("public" if public else "preview")
+    return reviewed
 
 
 def ship():
@@ -108,9 +143,9 @@ def ship():
     projects=json.loads(run("node",WRANGLER,"pages","project","list","--json",output=True))
     require(any(p["Project Name"]==PROJECT and p["Project Domains"]==PROJECT+".pages.dev"
                 for p in projects),"Unexpected Pages project")
-    tests(True)
+    reviewed=tests(True)
     require(check_workspace()==commit,"Repository changed during QA")
-    m=check_bundle(commit)
+    m=check_bundle(commit,reviewed)
     require(git("rev-parse","origin/main")==commit or
             not subprocess.run(["git","merge-base","--is-ancestor","origin/main",commit],timeout=10).returncode,
             "Do not replace remote history")
@@ -118,7 +153,7 @@ def ship():
     run("git","-c","credential.helper=","-c","credential.helper=!gh auth git-credential","push","origin","main")
     remote=run("gh","api","repos/"+REPO+"/commits/main","--jq",".sha",output=True)
     require(commit==remote==check_workspace(),"Only deploy the verified main commit")
-    check_bundle(commit)
+    check_bundle(commit,m)
     run("node",WRANGLER,"pages","deploy",str(site_directory(m)),"--project-name",PROJECT,
         "--branch","main","--commit-hash",commit,"--commit-message","Morris "+commit[:12],timeout=180)
     verify(commit,version)

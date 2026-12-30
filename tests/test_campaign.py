@@ -154,6 +154,20 @@ class Campaign(unittest.TestCase):
         for field in ("bytes","gzip","br"):
             self.assertEqual(m["site"][field],sum(x[field] for x in m["files"].values()))
             self.assertEqual(m["agent"][field],sum(m["files"][names[n]][field] for n in ("worker.mjs","rules.mjs")))
+        repeat=evidence("recheck-public")
+        for field in ("version","commit"):
+            self.assertEqual(m[field],repeat[field])
+        for key in ("chrome","firefox"):
+            follow=repeat["browsers"][key]
+            self.assertEqual(follow["games"],live["browsers"][key]["games"])
+            self.assertEqual(follow["errors"],[])
+            self.assertTrue(follow["germanLocaleAndReload"])
+            self.assertEqual(follow["player"]["offlineRequests"],0)
+            self.assertEqual(follow["player"]["equalSearches"],43)
+            bodies=follow["responseBodies"]
+            self.assertEqual(set(bodies),set(m["files"])-{"_headers"})
+            self.assertEqual(sum(v[0] for v in bodies.values()),follow["totals"]["all"]["encoded"])
+            self.assertEqual(sum(bodies[names[k]][0] for k in ("worker.mjs","rules.mjs")),11963)
         for key in ("chrome","firefox"):
             browser=live["browsers"][key]
             self.assertFalse(browser["errors"])
