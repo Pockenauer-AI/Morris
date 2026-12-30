@@ -1,0 +1,20 @@
+{
+  "base": "abe6a65f46ffb11712e6307f4de06315cd8b825e",
+  "model": "64bed591d781d90b7672885ed550221f9f6489b8abea7ec6b5c220ee3874bfa4",
+  "candidate": "additional independent 3-5 piece endgame checker with literal match safeguards",
+  "rules": ["std-graph-v1", "std-match-v1"],
+  "gates": [
+    "Verify the independent native graph over all nine sectors, including terminal priority, policy bytes, distances, draw closure and all symmetries.",
+    "Check all new JavaScript ranks, restored images, legal moves, best ordinals and distances. Preserve the four earlier sectors.",
+    "Keep G12 weights, pressure and 120000-node search unchanged. Prefer an original choice of equally good rank. Never let a graph claim overrule an earlier forced clock or repetition draw.",
+    "Audit the frozen choices after implementing the checker. If a trajectory changes, replay affected games with the original seeds and opponents. Never count an unchanged scored continuation after a divergent move.",
+    "Bound total worker plus shared rules to 26000 bytes. Target under two seconds for each cold solved example on this laptop in both browser engines and under 96 MiB process peak on an isolated Node repeated-play check.",
+    "Treat all earlier held-out results as fixed. Evaluate exact corrections and report incremental cost and adverse effects before publication. No re-fitting or selection of learned components."
+  ],
+  "stress": {
+    "purpose": "Hard graph cases from the independent solution, not representative of normal games",
+    "selection": "first 32 canonical winning and first 32 unblocked losing positions at the longest distance in each orientation with five stones, or all such if fewer",
+    "countedNodes": 120000
+  },
+  "freshCheck": {"openingSeed": 4817, "pairs": 16, "partition": 2, "previouslySeenFamilies": "exclude"}
+}

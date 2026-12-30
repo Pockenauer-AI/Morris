@@ -183,3 +183,50 @@ Run `node experiments/footprint.mjs <campaign-dir>`. It builds each player entir
 | g12 | 579 | 698 | 15,093 | 8,054 | 7,185 | 200 / 256 |
 
 Classical rows compile out the neural path. Intermediate site 6ba506e kept the code path with empty weights, so it actually served 14,122 B in its two JS files. Timings are under concurrent CPU load. One byte of compressed difference should not guide model selection. The complete decision comparison also measures the cost of pressure, not just changing the evaluator.
+
+## E15 · Frozen practical selection and stress test
+
+[Game aggregates and selection](research/campaign/e15.json) · [stress](research/campaign/stress.json). Run `python -B experiments/pairs.py final --jobs 3 --seconds 2250`, `python -B experiments/judge.py final` and `python -B experiments/compare.py`. Each of the four locked contenders played both colors from 32 new, independently sampled F1 test opening families with graph value draw. Prefix lengths 4–11 completed turns, seed 4027. Played against three previously withheld software opponents, one deliberately fallible. Search implementations overlap. This measures results against these controls, not people or three independent code bases. Use 120,000 nodes, depth cap 16 for contenders. Preserve the opening prefix in M1 adjudication and use the exact reader only outside the standalone play process.
+
+| Player | Wins / draws / losses | Points and 95% interval | WDL harm / moves | Won after seeing a graph win | Games without any WDL harm | Node p50 / p95 ms |
+|---|---:|---:|---:|---:|---:|---:|
+| Improved classical | 151 / 34 / 7 | 87.50% (84.11–90.89) | 154 / 4,845 | 151 / 166 | 90 | 85 / 142 |
+| Linear | 170 / 17 / 5 | 92.97% (89.06–96.35) | 102 / 4,153 | 170 / 176 | 115 | 123 / 182 |
+| A12 | 171 / 19 / 2 | 94.01% (91.41–96.35) | 70 / 3,838 | 171 / 179 | 139 | 170 / 249 |
+| G12 | 171 / 20 / 1 | 94.27% (91.93–96.35) | 66 / 4,006 | 171 / 175 | 148 | 170 / 249 |
+
+Across 768 games, 2,088.781 Node CPU seconds and peak 61,512 KiB per player process. No game reached the 600-turn cap. Score one per win and half per draw. Paired opening bootstrap with 10,000 resamples, seed 6011. G12's score gain over classical was 6.77 percentage points (2.86–10.68). Gains of 1.30 and 0.26 over linear and A12 were inconclusive. Apply the precommitted 2-point band then minimize E14 harm. G12 won the selection. The E14 and E15 samples participated in selection, so E18 provides a separate check.
+
+G12 scored 89/7/0 as White and 82/13/1 as Black. Against 1,700-node search it scored 55/9/0, against 8,500-node search with 10% lapses 60/3/1, and against 4,800-node positional traps 56/8/0. Of 1,867 drawn turns, 33 slipped to losses. In 149 of 172 games with a drawn decision G12 never lost a draw. It also relinquished 33 wins, one directly to loss. Conversion counts the final result once per game with a winning decision available, even if the player lost and later recovered that advantage. The distribution of later decisions depends on play.
+
+Two mistakes verified with the exact reader illustrate the limitation. At `002280/000060/67/b` Black chose d6 instead of the only drawing move b4, leaving a forced loss in 60. At `062050/c00c04/44/w` White played b6, turning a win into a loss. Placing at e5 and taking f6 wins in 37. The latter game was eventually won after further mistakes.
+
+Run `python -B experiments/fortress.py --trial` then `python -B experiments/fortress.py`. The selected standalone agent drew 12 and lost 4 against a WDL-preserving opponent that prioritizes decisive progress and pressures drawn replies. First eight final openings, both seats, 410 G12 decisions, five draw concessions among 329 drawn decisions. The graph and actual clock disagreed in one case. A drop in `25125c/524522/00/b` at quiet count 13 gave the opponent a graph win in 74 but the clock saved a draw. The control accessed egwy7 in a separate process. This diagnostic overlaps the selection openings.
+
+## E16 · Extending the exact component
+
+[3–4 closure proof and reconstruction instructions](research/CLOSED_ENDINGS.md) · [replay check](research/campaign/overlay.json). Run `node experiments/shadow.mjs <campaign-dir>` after E15. Retain every original move of optimal rank. Otherwise, when the guard applies, choose a rank-optimal legal turn. Skip the four-stone guard on duplicated histories or a decisive distance beyond the remaining quiet clock. The proof covers positions independent of the match history. All 3,600 E14, 4,006 E15 and 410 stress choices remained identical. The guard supplied an additional graph certificate on 266, 186 and zero of these decisions respectively. The 3–4 player is 19,026 B, 9,767 gzip, 8,739 Brotli. This costs 3,933 raw bytes over E14. Rebuild E14 footprints at 7813857. From abe6a65, `experiments/footprint.mjs` records the extended versions in a distinct file.
+
+## E17 · Difficulty calibration
+
+[Receipts](research/campaign/difficulty.json). Seed 4253 with the 16 development openings from seed 4013, colors swapped, independent M1 replays. The initial Easy beat a capture-first control 31 times in 32 games. Lowering its planning frequency to one in four turns gave 19 wins and 13 losses against the same control. Final adjacent contrasts, from the stronger side, were Easy over Beginner 28/0/4, Normal over Easy 32/0/0, Club over Normal 26/4/2, Expert over Club 21/6/5 and Master over Expert 25/7/0. This supports retaining six distinct levels. Difficulty for individual people has not been measured. The first two pilots and temporary classical Master are historical. Reproduce the final comparisons using `python -B experiments/levels.py steps3` and `python -B experiments/levels.py champion`. The browser uses new random seeds for casual play.
+
+## E18 · Equal-budget confirmation
+
+[Receipt](research/campaign/confirm.json). At ef9d8ee, run `python -B experiments/openings.py audit`, `python -B experiments/confirm.py --trial --jobs 3` and `python -B experiments/confirm.py --jobs 3`. The six smoke games are repeated in the full run and counted once. Seed 4639, 32 new drawn F1 test families checked against the data collections and older opening panels. Every player uses 120k nodes without a time cutoff. The released E16 player has the extra endgame check. Opponents are frozen E14 builds. No model selection or tuning here.
+
+| Rival | G12 White | G12 Black | Total W / D / L | Score (95%) | Harm / decisions | Conversion |
+|---|---:|---:|---:|---:|---:|---:|
+| Classical | 16 / 16 / 0 | 11 / 20 / 1 | 27 / 36 / 1 | 70.31% (64.84–75.78) | 28 / 1,948 | 27 / 33 |
+| Linear | 10 / 20 / 2 | 12 / 16 / 4 | 22 / 36 / 6 | 62.50% (54.69–70.31) | 26 / 1,923 | 22 / 24 |
+| A12 | 8 / 20 / 4 | 4 / 22 / 6 | 12 / 42 / 10 | 51.56% (44.53–58.59) | 34 / 1,946 | 12 / 20 |
+
+Overall 61 wins, 114 draws, 17 losses, no censors. Paired opening score 61.46% (57.03–65.89). 88 graph errors including 59 losses of draws among 4,347 drawn decisions. G12 converted 61 of 77 opportunities. Three Node processes totaled 1,586.079 CPU seconds, individually up to 63,088 KiB resident. Median search 151–156 ms across panels, p95 225–234 ms. Equal node ceilings differ from equal elapsed time. The difference against A12 is unresolved.
+
+## E19 · Hard cases, size and live memory
+
+[Receipt](research/campaign/precision.json) · [first G12 live measurements](research/campaign/production.json). Run `node experiments/edge.mjs <campaign-dir>`, `node --expose-gc experiments/retained.mjs <campaign-dir>` and `node experiments/footprint.mjs <campaign-dir>`. Use the independent ranks to select all longest mixed endings and all decisive 4v4 setups. No learning. Count one decision per nonterminal symmetry representative.
+
+The original 120k G12 including E06 missed 231 of 304 longest 3v4 wins. On `000013/080c80/00/w`, g4–d7 draws while a7–b4 wins in 33. G12 resisted suboptimally in 12 of 33 longest 4v3 losses and missed nine of 182 decisive playable 4v4 outcomes. Six blocked 4v4 roots were excluded. E16 restored all 240 outcome errors and 12 other distance errors on 519 decisions. This is a deliberately difficult subset, not a population error rate. The extended check left the ordinary E14–15 samples unchanged.
+
+Node 24.12, forced collections after each stage. The 1,051,264 B search buffers, 65,648 B pressure buffers, 2,552 B expanded net and other arrays increased ArrayBuffer use from 18,959 to 1,139,001 B. The 3v3 solution took it to 1,535,705 B. With the larger component it stabilized at 6,784,949 B through three repeated series. At the end, JS heap used 5,371,136 B and process peak was 60,236 KiB including Node. These are local runtime measurements, not a claim about a browser tab's total memory. See the production receipt for offline verification, initialization, timings and measured HTTPS bodies.
