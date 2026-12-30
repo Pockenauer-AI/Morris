@@ -83,7 +83,7 @@ export function createEngine(bits=16) {
   const bytes=buffers.reduce((sum,b)=>sum+b.byteLength,0);
   const slots=Array.from({length:LIMIT},(_,i)=>pool.subarray(i*STRIDE,(i+1)*STRIDE));
   let nodes,leaves,ttHits,cutoffs,deadline,nodeLimit,maxQ,table,order,pvs;
-  let rootMove,scorer,customOrder,exact,symmetry,rootDepth,probeHits;
+  let rootMove,scorer,customOrder,exact,symmetry,rootDepth,probeHits,reduce,bonus,reduced,reopened;
   function value(a,b,h,k) {
     leaves++;
     if (scorer) return scorer(a,b,h,k);
@@ -92,10 +92,18 @@ export function createEngine(bits=16) {
   function visit(a,b,h,k,side,q,ply,depth,alpha,beta) {
     if (nodes>=nodeLimit || (!(nodes&255) && performance.now()>=deadline)) throw STOP;
     nodes++;
-    if (!h && pop(a)<3) return ply-MATE;
-    const moves=slots[ply];
-    const n=generate(a,b,h,moves);
-    if (!n) return ply-MATE;
+    if (pop(a)+h<3) return ply-MATE;
+    const moves=slots[ply],leaf=depth<=-maxQ;
+    let n=0;
+    if(!leaf) {
+      n=generate(a,b,h,moves);
+      if (!n) return ply-MATE;
+    } else if(!h && pop(a)>3) {
+      // A leaf must still see a blockade, even on the clock boundary.
+      let origins=a;
+      while(origins && !(adj[low(origins)]&~(a|b))) origins&=origins-1;
+      if(!origins) return ply-MATE;
+    }
     if (!h) {
       const cursor=50+ply,id=identity(a,b,side);
       path[cursor]=id;
@@ -110,11 +118,12 @@ export function createEngine(bits=16) {
         if (v!=null) { probeHits++;return v; }
       }
     }
+    if(leaf) return value(a,b,h,k);
     const tactical=depth<=0;
     let best=-INF,bestMove=0;
     if (tactical) {
       const stand=value(a,b,h,k);
-      if (depth<=-maxQ || stand>=beta) return stand;
+      if (stand>=beta) return stand;
       // Stand pat is a quiescence estimate. Zugzwang remains a source of error.
       best=stand;
       if (stand>alpha) alpha=stand;
@@ -176,14 +185,28 @@ export function createEngine(bits=16) {
       const m=moves[i], na=left(b,m),nb=moved(a,m);
       const nq=h||victim(m)!==31?0:q+1;
       const nk=h?h-1:0;
-      let s;
-      if (pvs && i>0 && depth>1 && beta>alpha+1) {
-        s=-visit(na,nb,k,nk,side^1,nq,ply+1,depth-1,-alpha-1,-alpha);
-        if (s>alpha && s<beta)
-          s=-visit(na,nb,k,nk,side^1,nq,ply+1,depth-1,-beta,-alpha);
-      } else {
-        s=-visit(na,nb,k,nk,side^1,nq,ply+1,depth-1,-beta,-alpha);
+      const bump=!ply&&bonus?bonus[m]:0;
+      const lo=bump&&Math.abs(alpha)<29000?alpha-bump:alpha;
+      const hi=bump&&Math.abs(beta)<29000?beta-bump:beta;
+      let s,full=true;
+      if (reduce && ply && depth>=3 && i>=(reduce===1?5:3) && victim(m)===31 &&
+          !closes(b,to(m)) && m!==killer[ply]) {
+        reduced++;
+        const skip=reduce>1&&depth>=5&&i>=9?2:1;
+        s=-visit(na,nb,k,nk,side^1,nq,ply+1,depth-1-skip,-lo-1,-lo);
+        full=s>lo;
+        if(full)reopened++;
       }
+      if(full) {
+        if (pvs && i>0 && depth>1 && hi>lo+1) {
+          s=-visit(na,nb,k,nk,side^1,nq,ply+1,depth-1,-lo-1,-lo);
+          if (s>lo && s<hi)
+            s=-visit(na,nb,k,nk,side^1,nq,ply+1,depth-1,-hi,-lo);
+        } else {
+          s=-visit(na,nb,k,nk,side^1,nq,ply+1,depth-1,-hi,-lo);
+        }
+      }
+      if(bump&&Math.abs(s)<29000) s+=bump;
       if (s>best) {
         best=s;
         bestMove=m;
@@ -220,13 +243,21 @@ export function createEngine(bits=16) {
     nodeLimit=budget;maxQ=q;deadline=start+ms;
     order=opts.order!==false;table=opts.table!==false;pvs=opts.pvs!==false;
     scorer=opts.scorer;customOrder=opts.customOrder;exact=opts.exact;symmetry=opts.symmetry;
+    reduce=opts.reduce||0;bonus=opts.bonus;
+    const band=opts.aspiration||0;
+    if(![0,1,2].includes(reduce)||!Number.isInteger(band)||band<0||band>500||
+       bonus&&(!(bonus instanceof Int16Array)||bonus.length!==32768)) throw Error('Bad search controls');
     path.set(p.past,50-p.quiet);
     keysA.fill(0);keysB.fill(0);history.fill(0);killer.fill(0);
-    nodes=leaves=ttHits=cutoffs=probeHits=0;
+    nodes=leaves=ttHits=cutoffs=probeHits=reduced=reopened=0;
     let move=legal[0],depth=0,score=null;
     try {
       for (rootDepth=1;rootDepth<=maxDepth;rootDepth++) {
-        const s=visit(p.a,p.b,p.h,p.k,p.side,p.quiet,0,rootDepth,-INF,INF);
+        const banded=band&&rootDepth>=3;
+        const lo=banded?score-band:-INF,hi=banded?score+band:INF;
+        let s=visit(p.a,p.b,p.h,p.k,p.side,p.quiet,0,rootDepth,lo,hi);
+        if(banded&&(s<=lo||s>=hi))
+          s=visit(p.a,p.b,p.h,p.k,p.side,p.quiet,0,rootDepth,-INF,INF);
         if (!legal.includes(rootMove)) throw Error('Bad root move');
         move=rootMove;score=s===0?0:s;depth=rootDepth;
         if (Math.abs(s)>29000) break;
@@ -234,7 +265,7 @@ export function createEngine(bits=16) {
     } catch (e) {
       if (e!==STOP) throw e;
     }
-    return {move,score,depth,nodes,leaves,ttHits,cutoffs,probeHits,ms:performance.now()-start};
+    return {move,score,depth,nodes,leaves,ttHits,cutoffs,probeHits,reduced,reopened,ms:performance.now()-start};
   }
   return {choose,bytes};
 }

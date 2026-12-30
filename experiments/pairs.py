@@ -10,7 +10,8 @@ from concurrent.futures import ThreadPoolExecutor
 STUDY=json.loads((ROOT/"configs"/"study.json").read_text())
 CONTROLS=["random","capture","craft","shallow","noisy","learned-policy","deeper","earlier"]
 SOURCES=["website/rules.mjs","website/search.mjs","agents/three.mjs","training/infer.mjs",
-         "training/features.mjs","experiments/candidates.mjs","experiments/arena.mjs"]
+         "training/features.mjs","experiments/candidates.mjs","experiments/arena.mjs",
+         "agents/practical.mjs","agents/value.mjs"]
 
 
 def configuration(stage):
@@ -18,6 +19,13 @@ def configuration(stage):
         return dict(candidates=["a24"],nodes=800,count=2,opponents=CONTROLS)
     if stage=="screen":
         return dict(candidates=["classic","linear","v24","a12","a24"],nodes=6000,count=12,opponents=CONTROLS)
+    if stage in ("duel","dueltest"):
+        trial=stage=="dueltest"
+        return dict(candidates=["a12-trap","classic-base"] if trial else [
+            "classic-base","classic-exact","a12-base","a12-exact","a12-late","a12-trap",
+            "a12-reduce","a12-pressure","a24-reduce","linear-reduce"],
+            nodes=12000 if not trial else 3000,count=16 if not trial else 2,
+            opponents=["noisy","deeper","earlier"])
     if stage=="final":
         cfg=json.loads((ROOT/"configs"/"contenders.json").read_text())
         assert cfg["count"]==32 and cfg["opponents"]==STUDY["pairedPanel"]
@@ -38,11 +46,12 @@ def specification(stage,identity):
     assert info["seed"]==STUDY["finalOpenings" if split=="final" else "developmentOpenings"]["seed"]
     assert cfg["count"]<=info["count"]
     hashes={p:digest(ROOT/p) for p in SOURCES}
-    if identity!="classic":
-        hashes[identity]=digest(OUT/(identity+"-8.bin"))
-    for opponent,model in [("earlier","v24"),("learned-policy","p64")]:
+    model=identity.split("-")[0]
+    if model!="classic":
+        hashes[model]=digest(OUT/(model+"-8.bin"))
+    for opponent,other_model in [("earlier","v24"),("learned-policy","p64")]:
         if opponent in cfg["opponents"]:
-            hashes[model]=digest(OUT/(model+"-8.bin"))
+            hashes[other_model]=digest(OUT/(other_model+"-8.bin"))
     if stage=="final":
         if any(cfg["hashes"].get(k)!=h for k,h in hashes.items()):
             raise ValueError("Frozen contenders changed")
@@ -50,6 +59,11 @@ def specification(stage,identity):
         maxPlies=STUDY["analysis"]["maxPlies"],candidate=identity,exact=identity!="classic",
         opponents=cfg["opponents"],count=cfg["count"],hashes=hashes,
         revision=subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True,timeout=10).strip())
+    if "-" in identity:
+        kind=identity.split("-")[1]
+        result["exact"]=kind!="base"
+        result["tuning"]=dict(model=model,reduce=2 if kind=="late" else int(kind in ("reduce","trap")),
+                              aspiration=0,amount=35 if kind=="trap" else 20 if kind=="pressure" else 0)
     result["token"]=hashlib.sha256(json.dumps({k:v for k,v in result.items() if k!="revision"},
                                             sort_keys=True).encode()).hexdigest()
     return result

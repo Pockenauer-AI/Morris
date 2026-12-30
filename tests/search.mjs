@@ -12,7 +12,7 @@ function plain(p,d,ply=0) {
   for(const m of moves) best=Math.max(best,-plain(advance(p,m),d-1,ply+1));
   return best;
 }
-const fixtures=['start','941200/42c0a0/22/w','000015/000068/00/w','00000b/000070/00/w',
+const fixtures=['start','000003/000008/22/w','941200/42c0a0/22/w','000015/000068/00/w','00000b/000070/00/w',
                 '800006/10a000/00/w','00000e/000610/00/w'].map(parse);
 let seed=9,g=position();
 for(let i=0;i<52;i++){
@@ -29,7 +29,7 @@ for(const p of fixtures) {
   for(const m of turns(p)) assert.equal(transform.inverse(transform.forward(m)),m);
   const d=turns(p).length<27?3:2;
   const expected=plain(p,d);
-  for(const options of [{},{table:false,order:false,pvs:false},{symmetry:canonical}]) {
+  for(const options of [{},{table:false,order:false,pvs:false},{symmetry:canonical},{aspiration:2}]) {
     const r=engine.choose(p,{q:0,nodes:1e6,maxDepth:d,...options});
     assert.equal(r.score,expected);
     assert.equal(-plain(advance(p,r.move),d-1,1),expected);
@@ -54,4 +54,11 @@ for(const nodes of [1,100,3000]){
 assert.throws(()=>engine.choose(p,{nodes:0}));
 assert.throws(()=>engine.choose({...p,quiet:50}));
 assert.throws(()=>engine.choose(play(p,winning.move)));
+const early=parse('000003/000008/22/w');
+assert.equal(engine.choose(early,{nodes:200,maxDepth:1,q:0}).score,29999);
+assert.throws(()=>engine.choose(early,{reduce:3}));
+assert.throws(()=>engine.choose(early,{bonus:new Int16Array(3)}));
+const selective=engine.choose(position(),{nodes:16000,q:0,reduce:2});
+assert.ok(selective.reduced>0 && selective.reopened<=selective.reduced);
+assert.ok(turns(position()).includes(selective.move));
 console.log(n,'search references OK');

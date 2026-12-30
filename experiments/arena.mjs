@@ -1,12 +1,14 @@
 // Deliberate process boundary. Read only the assigned openings, spec and local contenders.
 // No access to a value reader, evaluation labels or even the scorer's arrays.
-import {readFileSync,appendFileSync,existsSync,writeFileSync} from 'node:fs';
+import {readFileSync,appendFileSync,existsSync} from 'node:fs';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
 import {text,position,turns,advance,play,result,victim} from '../website/rules.mjs';
 import {createEngine,features,evaluate} from '../website/search.mjs';
 import {entry,solveThree,threeMove} from '../agents/three.mjs';
 import {loadModel,hybrid,direct} from './candidates.mjs';
+import {practical} from '../agents/practical.mjs';
+import {decode} from '../agents/value.mjs';
 
 const [dir,file]=process.argv.slice(2);
 if(!dir||!/^[a-z0-9-]+$/.test(file))throw Error('Missing arena specification');
@@ -60,6 +62,18 @@ function choose(id,n,built) {
   if(id==='control-search-8500-lapse-10')return (p,r)=>r()<.10?random(p,r):picker.choose(p,{nodes:8500,q:0});
   if(id==='positional-traps')return p=>picker.choose(p,{nodes:4800,q:1,scorer:traps});
   if(!built)throw Error('Unknown control '+id);
+  if(spec.tuning) {
+    const {model,reduce,amount,aspiration}=spec.tuning;
+    if(model!==id.split('-')[0]) throw Error('Candidate identity');
+    let brain=null;
+    if(model!=='classic') {
+      const w=readFileSync(join(dir,model+'-8.bin'));
+      if(createHash('sha256').update(w).digest('hex')!==spec.hashes[model])throw Error('Unexpected model');
+      brain=decode(w);
+    }
+    const opts={...hybrid(brain,null,n),reduce,aspiration,maxDepth:16};
+    return practical(opts,spec.exact?solve():null,amount);
+  }
   if(!['classic','linear','v24','a12','a24','a40','al'].includes(id))throw Error('Unknown contender '+id);
   const options={...hybrid(id==='classic'?null:net(id),null,n),maxDepth:16};
   if(spec.exact)options.exact=entry(solve());

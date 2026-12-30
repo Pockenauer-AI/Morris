@@ -2,10 +2,29 @@ import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {decode} from '../agents/value.mjs';
 import {hybrid,loadModel,variants} from './candidates.mjs';
+import {solveThree} from '../agents/three.mjs';
+import {practical} from '../agents/practical.mjs';
 export const fast=(dir,name,bits=8,fixed=false)=>decode(readFileSync(join(dir,name+'-'+bits+'.bin')),fixed);
 
 export async function extended(plan,dir) {
   const options={};
+  if(plan==='refine'||plan==='stress') {
+    const n=plan==='refine'?6000:22500,solver=solveThree();
+    const base=hybrid(fast(dir,'a12'),null,n);
+    const offer=(id,change={},amount=0,db=solver)=>{
+      const opts={...base,...change};
+      options[id]={...opts,agent:practical(opts,db,amount),amount,certified:!!db};
+    };
+    offer('plain',{},0,null);
+    offer('exact');
+    offer('aspire',{aspiration:65});
+    offer('reduce',{reduce:1});
+    offer('late',{reduce:2});
+    offer('shape',{},-12);
+    offer('pressure',{},20);
+    offer('trap',{reduce:1},35);
+    return options;
+  }
   if(plan==='four') {
     for(const id of ['linear','v24','a12','a24']) for (const [label,name,bits] of [
         ['8',id,8],['4',id,4],['4c',id+'c',4]]) options[id+'-'+label]=hybrid(fast(dir,name,bits),null,1800);

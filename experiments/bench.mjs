@@ -38,18 +38,20 @@ for(const [id,opts] of Object.entries(configs)) {
   for(const p of states.slice(0,12)) agent(p,opts);
   const start=performance.now(),cpu=process.cpuUsage();
   const picks=[],ms=[];
-  let nodes=0,depth=0,cutoffs=0,ttHits=0,leaves=0,probes=0,fallback=0;
+  let nodes=0,depth=0,cutoffs=0,ttHits=0,leaves=0,probes=0,fallback=0,reduced=0,reopened=0;
   for (const p of states) {
     const a=performance.now(),r=agent(p,opts);
     ms.push(performance.now()-a);
     if(!turns(p).includes(r.move)) throw Error('Illegal');
     picks.push(r.move);
     nodes+=r.nodes;leaves+=r.leaves;ttHits+=r.ttHits;cutoffs+=r.cutoffs;
-    depth+=r.depth;probes+=r.probeHits;fallback+=+(r.depth===0);
+    depth+=r.depth;probes+=r.probeHits;fallback+=+(r.depth===0&&!r.probeHits);
+    reduced+=r.reduced||0;reopened+=r.reopened||0;
+    if(opts.nodes&&r.nodes>opts.nodes)throw Error('Exceeded node cap');
   }
   const elapsed=(performance.now()-start)/1000,usage=process.cpuUsage(cpu);
   const metrics=aggregate(rows,picks);
-  run.results[id]={opts,elapsed,cpu:(usage.user+usage.system)/1e6,nodes,leaves,ttHits,cutoffs,probes,fallback,
+  run.results[id]={opts,elapsed,cpu:(usage.user+usage.system)/1e6,nodes,leaves,ttHits,cutoffs,probes,fallback,reduced,reopened,
     meanDepth:depth/rows.length,nps:Math.round(nodes/elapsed),peakRssKiB:process.resourceUsage().maxRSS,
     latencyMs:[.5,.95,.99].map(p=>quantile(ms,p)),metrics};
   console.log(id,metrics.all.harm,'/',rows.length,metrics.unique?.safe,'unique',metrics.all.progress,'progress',
