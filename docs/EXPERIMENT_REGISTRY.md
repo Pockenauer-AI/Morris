@@ -154,3 +154,32 @@ The fixed-time comparison does not establish a clear improvement. Continue with 
 All pressure rows include solver and conservative reductions. At +25.52 percentage points versus improved classical, g12's paired interval was +11.46 to +37.50. The small differences among leading models are uncertain. Test the identical 698-byte architectures a12 and g12 with the same search settings to isolate the training change. Retain the 168-byte linear and improved classical controls.
 
 With `experiments/runbench.py scale-g12 --file practice --limit 180` and `scale-a12`, both 120k-node contenders avoided all graph harm on this small development sample. Doubling g12 cost produced one error. A search horizon and selective pruning can change a decision in either direction. The final budget is 120k per decision for every contender. [Precommitted selection, digests and diagnostics](../configs/contenders.json). The Node runner saw only position strings, search configuration and its assigned weights during the 50-position rehearsal. Full results use fresh F1 test data.
+
+## E14 · Blind decisions and size
+
+[Measurements](research/campaign/e14.json). Finalists frozen at 1e18f2c. Run `python -B experiments/openings.py final` then `python -B experiments/labels.py final` then `python -B experiments/holdout.py blind --jobs 3 --seconds 2200`. A trial used `rehearse` on 50 development boards. Each isolated Node player receives position strings, search configuration and optionally its own pinned model. The value probe is diagnostic and outside the search budget. The label scorer checks the complete action list and graph backup after all four players finish. Use `python -B experiments/compare.py --positions-only` to audit digests and compute intervals. The label pass used 54,827 actions and 7.73 s. Node CPU totaled 2,143.77 s. The largest decision-process resident peak was 56,888 KiB.
+
+All 3,600 positions are distinct F1 test families. Seed 2002. None appears in the 642,620 combined training roots. There are 2,400 witnessed roots and 1,200 constructed setups. The successor diagnostic excludes roots with any one-turn child in that training pool. Use mover perspective and graph ranks without arbitrary prior clock or history.
+
+| Player, 120k nodes | Errors | W→D / W→L / D→L | Witness errors | Setup errors | Correct unique / 361 | Correct WDL and distance / 3,600 | Errors on 1,544 separated roots |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Improved classical | 175 | 86 / 0 / 89 | 112 | 63 | 283 | 3,194 | 68 |
+| Linear | 116 | 61 / 0 / 55 | 75 | 41 | 311 | 3,260 | 50 |
+| a12 | 89 | 48 / 0 / 41 | 53 | 36 | 316 | 3,282 | 42 |
+| g12 | 67 | 35 / 0 / 32 | 39 | 28 | 327 | 3,293 | 31 |
+
+All have conservative reductions and the exact reconstruction. Learned rows also use approximate pressure. The 550 losses have no worse WDL action. There were 1,123 theoretical wins and 1,927 draws. The g12 errors include 57/1,154 placements, 10/2,113 slides and 0/333 flights. This finite zero is distinct from the exhaustive E06 certificate. Shorten winning ranks, maximize losing ranks, and give all preserved draws credit in the distance column.
+
+For uncertainty, sample 1,740 game clusters and 25 artificial material groups independently with replacement within strata, preserving their 2:1 mixture and paired choices. Seed 6011, 10,000 resamples. G12 error rate 1.86% (95% percentile interval 1.32–2.45). Its advantage was 3.00 percentage points (2.27–3.78) over improved classical and 0.61 points (0.25–0.98) over a12. The strata and trajectory mixture limit generalization. Classification accuracy / balanced recall was 82.33% / 78.39% linear, 86.47% / 85.17% a12 and 86.14% / 84.60% g12. Better root classification did not guarantee better move choice.
+
+Run `node experiments/footprint.mjs <campaign-dir>`. It builds each player entirely in memory and discards the programs. The shared rules chunk is charged in full, together with the complete multi-level worker, decoder, endgame reconstruction, any Base64 and the content-hashed dependency names. No JS runtime library or historical data file is required. Independent gzip level 9 and Brotli settings are estimates of transfer savings. Actual HTTPS measurements are separate.
+
+| Program | Parameters | Model B | Complete B | gzip B | Brotli B | Node p50 / p95 ms |
+|---|---:|---:|---:|---:|---:|---:|
+| Original classical (E13 only) | 0 | 0 | 9,104 | 4,883 | 4,411 | — |
+| Improved classical | 0 | 0 | 11,906 | 6,150 | 5,559 | 116 / 169 |
+| Linear | 135 | 168 | 14,385 | 7,420 | 6,706 | 136 / 182 |
+| a12 | 579 | 698 | 15,093 | 8,055 | 7,184 | 200 / 256 |
+| g12 | 579 | 698 | 15,093 | 8,054 | 7,185 | 200 / 256 |
+
+Classical rows compile out the neural path. Intermediate site 6ba506e kept the code path with empty weights, so it actually served 14,122 B in its two JS files. Timings are under concurrent CPU load. One byte of compressed difference should not guide model selection. The complete decision comparison also measures the cost of pressure, not just changing the evaluator.

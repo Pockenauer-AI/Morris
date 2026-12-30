@@ -6,14 +6,18 @@ import {resolve,join,extname} from 'node:path';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 import {chromium,firefox} from '../build/weblab/node_modules/playwright-core/index.mjs';
+import {probe,transfers,encodedSizes} from './client.mjs';
 const gecko=process.argv.includes('--firefox');
 const family=gecko?'firefox-':'';
 import {position,play,turns,result,points,from,to,victim,replay,text} from '../website/rules.mjs';
 const arg=process.argv[2]||'preview',live=arg.startsWith('https://');
 const quick=process.argv.includes('--quick');
 const snap=process.argv.includes('--snap');
-const base=resolve('build/site',live?'public':arg);
-const manifest=JSON.parse(readFileSync(base+'.json'));
+const kind=live?'public':arg;
+assert.ok(['public','preview'].includes(kind));
+const manifest=JSON.parse(readFileSync(resolve('build/site',kind+'.json')));
+assert.match(manifest.version,/^[0-9a-f]{20}$/);
+const base=resolve('build/site/builds',manifest.version,kind);
 const pages=['/','/index.html'];
 const mime={'.html':'text/html; charset=utf-8','.css':'text/css','.mjs':'text/javascript',
             '.svg':'image/svg+xml','.woff2':'font/woff2','.txt':'text/plain; charset=utf-8'};
@@ -48,6 +52,7 @@ try {
   browser=await (gecko?firefox:chromium).launch(opts);
   metrics.browser=browser.version();
   const context=await browser.newContext({viewport:{width:1440,height:920},acceptDownloads:true,locale:'en-US'});
+  const sizes=transfers(context,url);
   const page=await context.newPage();
   page.setDefaultTimeout(5000);
   page.on('pageerror',e=>metrics.errors.push(e.message));
@@ -55,7 +60,9 @@ try {
   context.on('request',req=>{
     if(req.url().startsWith('blob:')) return;
     if(!req.url().startsWith(url)) metrics.errors.push('Unexpected request origin');
-    metrics.requests.push(new URL(req.url()).pathname);
+    const path=new URL(req.url()).pathname;
+    if(path!=='/'&&!Object.hasOwn(manifest.files,path.slice(1)))metrics.errors.push('Unexpected file '+path);
+    metrics.requests.push(path);
   });
   context.on('response',r=>{if(r.status()>=400)metrics.errors.push([r.status(),new URL(r.url()).pathname]);});
   const start=performance.now();
@@ -64,6 +71,10 @@ try {
   assert.equal(await page.locator('meta[name=revision]').getAttribute('content'),manifest.commit);
   assert.equal(await page.locator('.point').count(),24);
   metrics.readyMs=performance.now()-start;
+  if(!quick||process.argv.includes('--measure')){
+    metrics.player=await probe(page,context,manifest.names['worker.mjs']);
+    console.log('Offline',metrics.player);
+  }
   const click=async selector=>page.locator(selector).click();
   const point=async i=>click('[data-point="'+points[i]+'"]');
   async function snapshot(id,width,height) {
@@ -283,7 +294,10 @@ try {
     assert.equal(asset.status(),200,name);
     assert.equal(sha(await asset.body()),info.sha256,name);
   }
+  metrics.transfer=await sizes();
+  if(live||process.argv.includes('--measure'))metrics.reload=await encodedSizes(page,manifest);
   metrics.requests=Array.from(new Set(metrics.requests)).sort();
+  for(const name of Object.values(manifest.names))assert.ok(metrics.requests.includes('/'+name));
   assert.deepEqual(metrics.errors,[]);
   console.log('Passed',metrics.browser,metrics.readyMs,metrics.masterFirstReply,metrics.games,metrics.requests.length);
   await context.close();

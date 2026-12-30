@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -10,7 +11,7 @@ import time
 
 ROOT=Path(__file__).resolve().parents[1]
 BUILD=ROOT/"build"
-SITE=BUILD/"site"/"public"
+PUBLIC=BUILD/"site"/"public.json"
 PROJECT="morris-ai"
 URL=f"https://{PROJECT}.pages.dev/"
 REPO="Pockenauer-AI/Morris"
@@ -56,10 +57,18 @@ def check_workspace():
     return git("rev-parse","HEAD")
 
 
+def site_directory(m):
+    require(re.fullmatch("[0-9a-f]{20}",m["version"]),"Invalid output directory")
+    site=BUILD/"site"/"builds"/m["version"]/"public"
+    require(site.resolve()==site,"Unexpected output redirection")
+    return site
+
+
 def check_bundle(commit):
-    m=json.loads(SITE.with_suffix(".json").read_text())
+    m=json.loads(PUBLIC.read_text())
+    site=site_directory(m)
     require(m["public"] and m["commit"]==commit,"Wrong production identity")
-    files={p.relative_to(SITE).as_posix():p for p in SITE.rglob("*") if p.is_file()}
+    files={p.relative_to(site).as_posix():p for p in site.rglob("*") if p.is_file()}
     require(m["files"].keys()==files.keys(),"Unexpected public files")
     for n,p in files.items():
         require(not p.is_symlink() and hashlib.sha256(p.read_bytes()).hexdigest()==m["files"][n]["sha256"],n)
@@ -79,7 +88,7 @@ def browsers(where):
 
 
 def tests(public):
-    for name in ("web_rules","metrics","search","study","practical","pack"):
+    for name in ("web_rules","metrics","search","study","practical","pack","bundle"):
         run("node",f"tests/{name}.mjs")
     run("node","scripts/site.mjs",*(["--public"] if public else []))
     browsers("public" if public else "preview")
@@ -109,7 +118,7 @@ def ship():
     remote=run("gh","api","repos/"+REPO+"/commits/main","--jq",".sha",output=True)
     require(commit==remote==check_workspace(),"Only deploy the verified main commit")
     check_bundle(commit)
-    run("node",WRANGLER,"pages","deploy",str(SITE),"--project-name",PROJECT,
+    run("node",WRANGLER,"pages","deploy",str(site_directory(m)),"--project-name",PROJECT,
         "--branch","main","--commit-hash",commit,"--commit-message","Morris "+commit[:12],timeout=180)
     verify(commit,version)
 
@@ -148,7 +157,7 @@ if __name__=="__main__":
     elif a.ship:
         ship()
     elif a.verify:
-        verify(json.loads(SITE.with_suffix(".json").read_text())["commit"],
+        verify(json.loads(PUBLIC.read_text())["commit"],
                json.loads((WRANGLER.parents[1]/"package.json").read_text())["version"])
     else:
         tests(False)

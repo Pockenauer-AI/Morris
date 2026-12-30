@@ -77,3 +77,24 @@ export async function bundle(overrides=new Map()) {
   files.set('style.css',Buffer.from(css.code));
   return {files,meta:build.metafile};
 }
+
+// Resolve each dependency before naming its consumers. When a release changes
+// the worker, the app and HTML must request the new file on their first load.
+export function versioned(compiled) {
+  const files=new Map(),names={};
+  for(const name of ['rules.mjs','worker.mjs','app.mjs','style.css']) {
+    let source=compiled.files.get(name).toString('utf8');
+    for(const [old,fresh] of Object.entries(names)) {
+      if(source.includes('./'+old))source=source.replaceAll('./'+old,'./'+fresh);
+    }
+    const bytes=Buffer.from(source);
+    const fresh=name.replace('.', '-'+sha(bytes).slice(0,16)+'.');
+    files.set(fresh,bytes);
+    names[name]=fresh;
+  }
+  for(const [caller,callees] of [['app.mjs',['rules.mjs','worker.mjs']],['worker.mjs',['rules.mjs']]]) {
+    const source=files.get(names[caller]).toString('utf8');
+    for(const callee of callees)assert.ok(source.includes('./'+names[callee]),caller+' links '+callee);
+  }
+  return {files,names,version:sha(JSON.stringify(names)).slice(0,20)};
+}

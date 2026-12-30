@@ -1,5 +1,5 @@
 // Render, measure and discard each artifact in memory. No publication or model copies.
-import {bundle,parameters} from '../scripts/bundle.mjs';
+import {bundle,parameters,versioned} from '../scripts/bundle.mjs';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {gzipSync,brotliCompressSync} from 'node:zlib';
 import {createHash} from 'node:crypto';
@@ -37,10 +37,11 @@ for(const name of ['classic-base',...config.candidates]) {
     weights=b.length;
     expanded=4*(44+(net==='linear'?135+3:579+15));
   }
-  const {files,meta}=await bundle(overrides);
+  const compiled=await bundle(overrides),meta=compiled.meta;
+  const {files,names}=versioned(compiled);
   const program={weights,expanded,files:{},sources:{},bytes:0,gzip:0,br:0};
   for(const name of ['worker.mjs','rules.mjs']) {
-    const m=measure(files.get(name));
+    const m=measure(files.get(names[name]));
     program.files[name]=m;
     for(const k of ['bytes','gzip','br'])program[k]+=m[k];
   }
