@@ -134,3 +134,23 @@ Run `node tests/models.mjs <campaign-dir> g8 g12 g24 s12 s24` and `node tests/co
 | s24 | 1,838 | 52 / 55 | 10 |
 
 The fixed-time comparison does not establish a clear improvement. Continue with tough paired games. Preleague verified twelve runs of the new panel and its offline replay before scaling.
+
+## E13 · Development league and selection lock
+
+[Receipt](research/campaign/e13.json). At 1e18f2c, run `python -B experiments/pairs.py league --jobs 3 --seconds 750` followed by `python -B experiments/judge.py league`. Seed 4013, 16 development openings with both seats against the 28k classical player, 9k v24 and a 30k v24 peer with the E06 solver and reductions. Same opening clusters as E11. At 30k nodes the 864 games used 1,991.267 Node CPU seconds. No censored games.
+
+| Candidate | W / D / L | Score | WDL harm / moves |
+|---|---:|---:|---:|
+| Original classical | 20 / 39 / 37 | 41.15% | 113 / 2,906 |
+| Classical, solver and reductions | 18 / 47 / 31 | 43.23% | 93 / 2,853 |
+| Linear with pressure | 30 / 35 / 31 | 49.48% | 91 / 2,782 |
+| a12 with pressure | 44 / 40 / 12 | 66.67% | 54 / 2,531 |
+| a12 with pressure and narrow window | 44 / 40 / 12 | 66.67% | 45 / 2,515 |
+| g12 with pressure | 44 / 44 / 8 | 68.75% | 56 / 2,750 |
+| g24 with pressure | 33 / 47 / 16 | 58.85% | 65 / 2,874 |
+| s12 with pressure | 44 / 40 / 12 | 66.67% | 59 / 2,595 |
+| s24 with pressure | 38 / 48 / 10 | 64.58% | 73 / 2,665 |
+
+All pressure rows include solver and conservative reductions. At +25.52 percentage points versus improved classical, g12's paired interval was +11.46 to +37.50. The small differences among leading models are uncertain. Test the identical 698-byte architectures a12 and g12 with the same search settings to isolate the training change. Retain the 168-byte linear and improved classical controls.
+
+With `experiments/runbench.py scale-g12 --file practice --limit 180` and `scale-a12`, both 120k-node contenders avoided all graph harm on this small development sample. Doubling g12 cost produced one error. A search horizon and selective pruning can change a decision in either direction. The final budget is 120k per decision for every contender. [Precommitted selection, digests and diagnostics](../configs/contenders.json). The Node runner saw only position strings, search configuration and its assigned weights during the 50-position rehearsal. Full results use fresh F1 test data.
