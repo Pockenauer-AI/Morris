@@ -130,6 +130,12 @@ def tests(public):
     return reviewed
 
 
+def check_repo(repo):
+    require(repo["id"]==1518520796 and repo["full_name"]==REPO and
+            repo["visibility"]=="public" and repo["default_branch"]=="main",
+            "Wrong origin or visibility")
+
+
 def ship():
     os.environ.update(CI="true",WRANGLER_SEND_METRICS="false",WRANGLER_HIDE_BANNER="true",
                       WRANGLER_LOG_PATH=str(BUILD/"hosting/logs"),GH_PROMPT_DISABLED="1",
@@ -137,9 +143,7 @@ def ship():
     commit=check_workspace()
     version=json.loads((WRANGLER.parents[1]/"package.json").read_text())["version"]
     require(version=="4.177.0","Check deployment tool version")
-    repo=json.loads(run("gh","repo","view",REPO,"--json","nameWithOwner,visibility,defaultBranchRef",output=True))
-    require(repo["visibility"]=="PRIVATE" and repo["nameWithOwner"]==REPO and
-            repo["defaultBranchRef"]["name"]=="main","Wrong origin or visibility")
+    check_repo(json.loads(run("gh","api","repos/"+REPO,output=True)))
     projects=json.loads(run("node",WRANGLER,"pages","project","list","--json",output=True))
     require(any(p["Project Name"]==PROJECT and p["Project Domains"]==PROJECT+".pages.dev"
                 for p in projects),"Unexpected Pages project")

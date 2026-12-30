@@ -45,6 +45,14 @@ function study(index,title) {
 }
 
 export function research() {
+  const links=[
+    ['website/master.mjs',tr('Player source code','Quellcode der KI')],
+    ['docs/milestones/M3_M15_REPORT.md',tr('Methods','Methodik')],
+    ['docs/EXPERIMENT_REGISTRY.md',tr('Experiments','Experimente')],
+    ['docs/BEST_AGENTS.md',tr('Results','Ergebnisse')],
+    ['docs/research/FIVE_ENDINGS.md',tr('Endgame proof','Endspielbeweis')]
+  ].map(([path,label])=>`<a href="https://github.com/Pockenauer-AI/Morris/blob/main/${path}"
+    target="_blank" rel="noopener noreferrer">${label} <span aria-hidden="true">↗</span></a>`).join('');
   const total=Number(document.querySelector('meta[name=agent-size]')?.content||0);
   const table=rows.map(({id,won,drawn,lost})=>'<tr><th scope="row">'+label(id)+'</th>'+
     [won,drawn,lost].map(n=>'<td>'+n+'</td>').join('')+'</tr>').join('');
@@ -63,6 +71,11 @@ export function research() {
     <p>${tr('Your browser does all the work. On slower devices a time limit can shorten the search. Only a solved endgame gets an exact label.',
       'Dein Browser übernimmt die ganze Berechnung. Auf langsameren Geräten kann ein Zeitlimit die Suche verkürzen. Nur gelöste Endspiele sind als exakt gekennzeichnet.')}</p>
 
+    <aside class="sources">
+      <b>${tr('Explore on GitHub','Auf GitHub ansehen')}</b>
+      <small>${tr('In English · opens in a new tab','Auf Englisch · öffnet in einem neuen Tab')}</small>
+      <div>${links}</div>
+    </aside>
     <h2>${tr('What fits in the download?','Wie viel Spielstärke passt in den Download?')}</h2>
     <p>${tr('We compared four players with up to 120,000 nodes per move. The classical player is smallest. Adding a 168-byte linear model reduced errors. A12 and G12 are the same size, but G12 learned from more positions, including games between earlier players.',
       'Wir verglichen vier Spieler mit bis zu 120.000 Suchknoten pro Zug. Die klassische KI ist am kleinsten. Ein lineares Modell mit 168 Byte senkte die Fehlerzahl. A12 und G12 sind gleich groß. G12 lernte aus mehr Stellungen, auch aus Partien früherer Varianten.')}</p>

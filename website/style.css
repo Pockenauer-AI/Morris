@@ -45,6 +45,7 @@ header{border-bottom:1px solid var(--rule);background:#faf9f2cf}
 .brand{font:580 27px/1.1 var(--serif);letter-spacing:-.05em;gap:13px;margin-right:auto}
 .brand img{border-radius:11px;box-shadow:0 2px 2px #4e3e1a15}
 nav{gap:7px}
+nav .github{display:grid;place-items:center;flex:none;width:38px;height:38px;padding:0}
 nav a{font-size:.96rem;font-weight:560;padding:9px 17px;border-radius:24px;color:var(--muted)}
 nav a[aria-current]{background:#e2ece1;color:#15493b;font-weight:710}
 .tools{gap:3px;position:relative}
@@ -175,12 +176,20 @@ details[open] .end{transform:rotate(180deg)}
 .meta button{background:transparent;min-height:36px;padding:5px 8px;border:none;font-size:.85rem}
 .meta button svg{width:16px}
 footer{justify-content:space-between;border-top:1px solid var(--rule);padding:20px 0 28px;color:var(--muted);font-size:.83rem}
-footer a{color:inherit}
+footer{flex-wrap:wrap;gap:8px 22px}
+footer>span{margin-right:auto}
+footer a{color:inherit;padding-block:5px}
 .paper{max-width:825px;margin:60px auto 80px}
 .paper h1{margin-bottom:20px}
 .eyebrow{font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;font-weight:750;color:var(--gold);margin-bottom:14px}
 .lead{font-size:1.2rem;line-height:1.6;color:#41554d}
 .paper h2{margin:42px 0 12px}
+.sources{margin-top:24px;padding:17px 0;border-block:1px solid var(--rule)}
+.sources b{color:var(--ink);font-weight:650;margin-right:10px}
+.sources small{color:var(--muted)}
+.sources div{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:8px}
+.sources a{padding:5px 0;font-size:.95rem;font-weight:560}
+.sources a:hover{text-decoration-thickness:2px}
 .paper p+p{margin-top:1em}
 .paper ul{padding-left:20px}
 .paper li{padding-left:5px;margin-bottom:12px}
@@ -297,7 +306,7 @@ legend{font-size:.92rem;font-weight:650;margin-bottom:10px}
 @media(max-width:720px){
   .wrap{width:calc(100% - 36px)}
   .top{display:grid;grid-template-columns:1fr auto;gap:11px 8px;padding:12px 0 10px}
-  .top nav{grid-row:2;grid-column:span 2;display:grid;grid-template-columns:repeat(3,1fr);justify-items:stretch}
+  .top nav{grid-row:2;grid-column:span 2;display:grid;grid-template-columns:repeat(3,1fr) 38px;justify-items:stretch}
   .top nav a{padding:7px 0;text-align:center}
   .tools:before{content:none}
   .game{margin:18px auto 30px}
@@ -318,7 +327,9 @@ legend{font-size:.92rem;font-weight:650;margin-bottom:10px}
   html[lang=de] .actions button{font-size:.81rem;gap:4px}
   html[lang=de] .actions svg{width:16px}
   html[lang=de] .top nav a{font-size:.87rem}
-  html[lang=de] footer{flex-wrap:wrap;gap:8px}
+  footer>span{flex-basis:100%}
+  .sources a{width:100%}
+  .sources small{display:block}
   .reading h1{font-size:clamp(1.55rem,6.8vw,2rem)}
   .reading{margin-bottom:13px}.subline{top:1px}
   #prompt{font-size:.91rem}

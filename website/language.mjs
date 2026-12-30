@@ -1,6 +1,7 @@
 // Static labels are captured once before the game takes ownership of its live region.
 // The selected language travels in the URL. No cookies or local storage.
 const dictionary={
+  'Morris AI on GitHub (opens in a new tab)':'Morris AI auf GitHub (öffnet in einem neuen Tab)',
   'Nine Men’s Morris':'Mühle','Play':'Spielen','How to play':'Anleitung','Research':'Forschung',
   'Main':'Hauptmenü','Game':'Spiel','Players':'Spieler','Sound effects':'Klangeffekte',
   'Board settings':'Bretteinstellungen','Board with 24 intersections':'Spielbrett mit 24 Punkten',

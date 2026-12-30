@@ -55,6 +55,13 @@ class OutputTests(unittest.TestCase):
         self.public.write_text(json.dumps(self.m),encoding="utf8")
         return release.check_bundle(self.commit,expected)
 
+    def test_public_repository(self):
+        repo=dict(id=1518520796,full_name="Pockenauer-AI/Morris",visibility="public",default_branch="main")
+        release.check_repo(repo)
+        for key,bad in (("id",0),("full_name","other/Morris"),("visibility","private"),("default_branch","dev")):
+            with self.subTest(key=key),self.assertRaises(RuntimeError):
+                release.check_repo({**repo,key:bad})
+
     def test_identity(self):
         for key,bad in (("commit","b"*40),("public",False),("version","../other"),("model",{})):
             with self.subTest(key=key),patch.dict(self.m,{key:bad}),self.assertRaises(RuntimeError):
