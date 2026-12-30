@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="465" viewBox="0 0 900 465" role="img" aria-labelledby="name detail">
+<title id="name">Winning games and preserving outcomes</title>
+<desc id="detail">The G12 hybrid scored 94.27 percent against smaller search budgets. It made 67 outcome errors.</desc>
+<rect x="0" y="0" width="900" height="465" rx="16" fill="#faf8ef"/>
+<text x="34" y="52" fill="#123b34" font-family="Georgia, DejaVu Serif, serif" font-size="32" font-weight="700" text-anchor="start" letter-spacing="-0.65">Winning games and preserving outcomes</text>
+<text x="35" y="90" fill="#425f57" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="400" text-anchor="start" letter-spacing="0">Same four finalists  /  120,000 nodes per decision</text>
+<text x="229" y="142" fill="#156651" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" text-anchor="start" letter-spacing="0">Match score ↑</text>
+<text x="572" y="142" fill="#a14a21" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" text-anchor="start" letter-spacing="0">WDL errors ↓</text>
+<text x="229" y="170" fill="#425f57" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start" letter-spacing="0">192 games each</text>
+<text x="572" y="170" fill="#425f57" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start" letter-spacing="0">3,600 positions each</text>
+<text x="35" y="220" fill="#123b34" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" text-anchor="start" letter-spacing="0">Classical</text>
+<rect x="229" y="203" width="203" height="20" rx="4" fill="#dfeae0"/>
+<rect x="229" y="203" width="177.62499999999997" height="20" rx="4" fill="#156651"/>
+<text x="530" y="220" fill="#123b34" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="600" text-anchor="end" letter-spacing="0">87.50%</text>
+<rect x="572" y="203" width="213" height="20" rx="4" fill="#f3e5d7"/>
+<rect x="572" y="203" width="186.375" height="20" rx="4" fill="#a14a21"/>
+<text x="857" y="220" fill="#123b34" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="600" text-anchor="end" letter-spacing="0">175</text>
+<text x="35" y="277" fill="#123b34" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" text-anchor="start" letter-spacing="0">Linear</text>
+<rect x="229" y="260" width="203" height="20" rx="4" fill="#dfeae0"/>
+<rect x="229" y="260" width="188.7291" height="20" rx="4" fill="#156651"/>
+<text x="530" y="277" fill="#123b34" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="600" text-anchor="end" letter-spacing="0">92.97%</text>
+<rect x="572" y="260" width="213" height="20" rx="4" fill="#f3e5d7"/>
+<rect x="572" y="260" width="123.53999999999999" height="20" rx="4" fill="#a14a21"/>
+<text x="857" y="277" fill="#123b34" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="600" text-anchor="end" letter-spacing="0">116</text>
+<text x="35" y="334" fill="#123b34" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" text-anchor="start" letter-spacing="0">A12</text>
+<rect x="229" y="317" width="203" height="20" rx="4" fill="#dfeae0"/>
+<rect x="229" y="317" width="190.84029999999998" height="20" rx="4" fill="#156651"/>
+<text x="530" y="334" fill="#123b34" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="600" text-anchor="end" letter-spacing="0">94.01%</text>
+<rect x="572" y="317" width="213" height="20" rx="4" fill="#f3e5d7"/>
+<rect x="572" y="317" width="94.785" height="20" rx="4" fill="#a14a21"/>
+<text x="857" y="334" fill="#123b34" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="600" text-anchor="end" letter-spacing="0">89</text>
+<text x="35" y="391" fill="#123b34" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" text-anchor="start" letter-spacing="0">G12</text>
+<rect x="229" y="374" width="203" height="20" rx="4" fill="#dfeae0"/>
+<rect x="229" y="374" width="191.36809999999997" height="20" rx="4" fill="#156651"/>
+<text x="530" y="391" fill="#123b34" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="600" text-anchor="end" letter-spacing="0">94.27%</text>
+<rect x="572" y="374" width="213" height="20" rx="4" fill="#f3e5d7"/>
+<rect x="572" y="374" width="71.35499999999999" height="20" rx="4" fill="#a14a21"/>
+<text x="857" y="391" fill="#123b34" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="600" text-anchor="end" letter-spacing="0">67</text>
+<text x="34" y="439" fill="#425f57" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start" letter-spacing="0">Score counts a draw as half a win. Opponents had smaller search budgets.</text>
+</svg>

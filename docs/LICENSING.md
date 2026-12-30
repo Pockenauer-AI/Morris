@@ -1,5 +1,19 @@
 # Rights and publication review
 
+## M15.1 · Public source review
+
+The owner authorized public GitHub access for this project. The [campaign](milestones/M3_M15_REPORT.md) describes the earlier, private phase. **No project-wide license has been assigned.** Public access does not grant a general right to reuse the original code or artwork. See [GitHub’s guidance](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository). The following notices apply to their respective components.
+
+| Component | Release decision |
+|---|---|
+| G12 | Only the [approved quantized parameters](../configs/release-model.json). Rechecked the [pinned card](https://huggingface.co/datasets/egwy7/nine-mens-morris-tables/blob/a08e2ecd05590ffaf6c045efcac3c5b06b914e10/README.md) and [upstream MIT text](https://github.com/egwy7/nine-mens-morris-solved/blob/686fb579e9c190c313750b965b65f486e3c94047/LICENSE) against their hashes. Retain the [full notice](EGWY7_LICENSE.txt). No raw table files, training corpus or alternative parameters. |
+| Typography | Both WOFF2 files matched the pinned Fontsource packages. The [DM Sans](../website/fonts/dm-sans-OFL.txt) and [Fraunces](../website/fonts/fraunces-OFL.txt) notices preserve copyright and [SIL OFL 1.1 terms](https://openfontlicense.org/open-font-license-official-text/). |
+| Figures | Project-created [SVGs, share image and screenshots](assets/readme/README.md) from verified game states and measured results. |
+| Research adapters | Project-written tooling, including synthetic tests, file format readers, build recipes and aggregate comparisons. The [Malom sources and downloads](https://www.inf.u-szeged.hu/~danner/mills/) remain external. Generated comparison units, compiled upstream components, strategic examples, live fixtures, adjusted key, sector data and private measurements stay excluded. Redistribution and training permissions remain unresolved. |
+| Dependencies | Package manifests and locks identify development tools. No npm dependency trees, browser builds, third-party numerical libraries or upstream archives accompany the repository. |
+
+Earlier research decisions below are chronological. The approved G12 record supersedes the earlier model hold for this single artifact only. The restrictions on Malom still apply.
+
 ## M3–M15 release boundary · 30 December 2026
 
 The owner commissioned a private GitHub repository and a free public static player. The owner confirmed reuse of the Fox & Hen public publisher fields for the same noncommercial publisher. Insert those three values only in the public notice. No upstream binaries, Malom records or strategic labels may leave the research machine. The personal site notice and legal context are separate from licensing of technical assets.

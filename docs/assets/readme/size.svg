@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="414" viewBox="0 0 900 414" role="img" aria-labelledby="name detail">
+<title id="name">What travels to the browser</title>
+<desc id="detail">Model bytes, whole player, local compression and measured transfer. Each row describes a different view of the same player.</desc>
+<rect x="0" y="0" width="900" height="414" rx="16" fill="#faf8ef"/>
+<text x="34" y="52" fill="#123b34" font-family="Georgia, DejaVu Serif, serif" font-size="32" font-weight="700" text-anchor="start" letter-spacing="-0.65">What travels to the browser</text>
+<text x="35" y="90" fill="#425f57" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="400" text-anchor="start" letter-spacing="0">One player measured four ways  /  bytes</text>
+<text x="34" y="147" fill="#123b34" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="600" text-anchor="start" letter-spacing="0">Quantized model</text>
+<rect x="280" y="128" width="455" height="22" rx="5" fill="#dfeae0"/>
+<rect x="280" y="128" width="14" height="22" rx="5" fill="#156651"/>
+<text x="866" y="147" fill="#123b34" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="600" text-anchor="end" letter-spacing="0">698 B</text>
+<text x="34" y="209" fill="#123b34" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="600" text-anchor="start" letter-spacing="0">Full player</text>
+<rect x="280" y="190" width="455" height="22" rx="5" fill="#dfeae0"/>
+<rect x="280" y="190" width="455" height="22" rx="5" fill="#156651"/>
+<text x="866" y="209" fill="#123b34" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="600" text-anchor="end" letter-spacing="0">23,200 B</text>
+<text x="34" y="271" fill="#123b34" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="600" text-anchor="start" letter-spacing="0">Local Brotli</text>
+<rect x="280" y="252" width="455" height="22" rx="5" fill="#dfeae0"/>
+<rect x="280" y="252" width="203" height="22" rx="5" fill="#156651"/>
+<text x="866" y="271" fill="#123b34" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="600" text-anchor="end" letter-spacing="0">10,333 B</text>
+<text x="34" y="333" fill="#123b34" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="600" text-anchor="start" letter-spacing="0">HTTPS body</text>
+<rect x="280" y="314" width="455" height="22" rx="5" fill="#dfeae0"/>
+<rect x="280" y="314" width="235" height="22" rx="5" fill="#156651"/>
+<text x="866" y="333" fill="#123b34" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="600" text-anchor="end" letter-spacing="0">11,963 B</text>
+<path d="M35 365H865" stroke="#cdcec2" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="34" y="395" fill="#425f57" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start" letter-spacing="0">The full player includes the model, rules, search, solver and worker.</text>
+</svg>

@@ -1,102 +1,178 @@
-# Morris
+[![Morris AI — Compact search and provable endgames. Five stones against five, with the winning move d2 to d3 marked.](docs/assets/readme/hero.svg)](https://morris-ai.pages.dev/)
 
-How much of a solved game fits in a small standalone player? This project studies Nine Men's Morris (Mühle) against fallible opponents and, separately, asks how little stored knowledge can support a **proved** strategy.
+<p align="center">
+  <strong><a href="https://morris-ai.pages.dev/?lang=en">Play online</a></strong> ·
+  <a href="https://morris-ai.pages.dev/?lang=de">Auf Deutsch spielen</a> ·
+  <a href="docs/milestones/M3_M15_REPORT.md">Research report</a> ·
+  <a href="docs/research/FIVE_ENDINGS.md">Endgame proof</a> ·
+  <a href="#run-locally">Run locally</a>
+</p>
 
-**[Play online](https://morris-ai.pages.dev/)** · [Research report](docs/milestones/M3_M15_REPORT.md) · [Project status](docs/PROJECT_STATUS.md) · [Agent comparisons](docs/BEST_AGENTS.md) · [Experiment registry](docs/EXPERIMENT_REGISTRY.md) · [Deployment](docs/DEPLOYMENT.md)
+# Morris AI
 
-The [English](https://morris-ai.pages.dev/?lang=en) and [German](https://morris-ai.pages.dev/?lang=de) game runs entirely in the browser. Play the computer on six levels, share a board, or choose two computers and watch. Use the editor for post-placement positions. Export a replay before refreshing to keep a game.
+**How much of a solved game fits in a browser?** Nine Men’s Morris is a draw under perfect play from the standard start. Against a fallible opponent, the interesting choice is often between several moves that all draw. Which one makes the next decision hardest?
 
-Master combines a 698-byte network, bounded search and independently reconstructed [exact endgames](docs/research/FIVE_ENDINGS.md). With no stones left to place, three through five on each side and a fresh history, the solver can play perfectly. A complete turn includes any capture. The default match profile uses threefold repetition and 50 quiet half-moves after placement. Outcomes can differ from [history-free graph values](docs/GAME_RULES.md).
+Morris AI explores that question with a **698-byte neural evaluator**, classical search and a solver that reconstructs exact endgames from the rules. The complete player is **23,200 bytes**. It runs locally in a web worker, with no server inference, paid service or downloaded tablebase.
 
-**Can you beat Master?** Yes. Save [this replay](tests/fixtures/master-loss.json) and load it in New game. On turn 21, White slides f4–g4 and gives up a draw. See [the analysis](docs/research/OPENING_STRATEGIES.md) for a defense and an explanation of how we found the game.
+[![Desktop game against Master. Black has selected g4 on turn 20 and can slide to either adjacent corner.](docs/assets/readme/master.jpg)](https://morris-ai.pages.dev/)
 
-The [campaign summary](docs/milestones/M3_M15_REPORT.md) links the proof, controlled games and measurements. To check the saved results and publication rules using only Python 3.12 and the tracked files, run `python -B tests/test_campaign.py` and `python -B tests/test_release.py` from the repository root.
+*Turn 20 in a real game against Master. Black is about to play g4–g1. Can you find White’s defense?*
 
-## Run the game locally
+<details>
+<summary><strong>See the defense and replay Master’s loss</strong></summary>
 
-Use Node 24, Git and Python from the project directory. The preview works without either tablebase or the publisher file. On a new machine first install the pinned build dependencies in ignored project scratch. Skip this block if already installed.
+On turn 21, White can hold the graph draw with **d6–f6**. Master chose **f4–g4** and lost on turn 60. Both Chrome and Firefox reproduced the game from an empty board.
+
+Save the [replay JSON](tests/fixtures/master-loss.json), then choose **New game → Open replay** in the [game](https://morris-ai.pages.dev/). The [opening study](docs/research/OPENING_STRATEGIES.md) explains how the counterexample was found and why an exact opening book made the later handoff to search harder.
+
+</details>
+
+## How Master plays
+
+![Decision path from the board and legal turns through a 44-feature neural evaluator, alpha–beta search, practical move ranking and the exact endgame check.](docs/assets/readme/architecture.svg)
+
+1. **Represent the position.** Bitboards encode the 24 points. A complete turn includes any capture. The rules distinguish placement, sliding and flying, and track literal positions for repetition.
+2. **Evaluate search leaves.** The G12 network maps 44 handcrafted, phase-aware features through 12 hidden units to three outcome scores. Features include open mills, threats and mobility. Its **579 trainable parameters** use signed INT8 weights with floating-point scales and biases.
+3. **Search for a move.** Iterative deepening and alpha–beta pruning explore up to 120,000 nodes with a soft time limit. A small preference for positions with tempting opponent errors helps choose among close alternatives. Its [isolated effect was mixed](docs/EXPERIMENT_REGISTRY.md#e29--isolate-the-pressure-preference).
+4. **Check the ending.** In covered positions, an independent solver can correct the proposal. It builds the necessary information on demand from the board geometry. No stored position records ship with Master.
+
+[Browser player](website/master.mjs) · [Search](website/search.mjs) · [Model decoder](agents/compact.mjs) · [Endgame check](agents/guard.mjs) · [Game rules](docs/GAME_RULES.md)
+
+## Playing strength
+
+In **192 equal-budget games**, Master won 61, drew 114 and lost 17. That gives a **31.77% win rate** and a **61.46% match score** counting half a point for each draw. The paired 95% score interval was 57.03–65.89%. Both sides had up to 120,000 nodes per turn.
+
+| Opponent | Wins | Draws | Losses | Master’s score |
+|---|---:|---:|---:|---:|
+| Improved classical | 27 | 36 | 1 | 70.31% |
+| Linear hybrid | 22 | 36 | 6 | 62.50% |
+| A12 hybrid | 12 | 42 | 10 | 51.56% |
+
+Each pairing used the same 32 drawn openings in both colors. The result against A12 is statistically inconclusive. Against a separate full graph reference with a preference for difficult draws, Master drew 27 and lost five. These are software comparisons. Human playing strength is unmeasured.
+
+### Choosing the model
+
+The earlier selection tournament gave the four finalists the same search budget against **lower-budget opponents**. A separate position test asked whether each chosen move preserved the best possible win, draw or loss (WDL) under history-free graph rules.
+
+![Selection results. Classical scored 87.50% with 175 WDL errors, Linear 92.97% with 116, A12 94.01% with 89, and G12 94.27% with 67.](docs/assets/readme/benchmarks.svg)
+
+| What was measured? | G12 result | Interpretation |
+|---|---:|---|
+| Static WDL prediction | 86.14% | Classify the position using the evaluator alone |
+| WDL-optimal turns | 3,533 / 3,600 · 98.14% | Preserve the best outcome after search |
+| Optimal distance as well as outcome | 3,293 / 3,600 | Win as quickly as possible, delay forced losses or preserve a draw |
+| Selection matches | 171 wins · 20 draws · 1 loss | 94.27% of points against the lower-budget panel |
+
+Placement accounted for 57 of the 67 errors. The test excluded all training roots, though 213 positions had appeared as child queries in earlier work. On a separate [prospectively isolated panel](docs/EXPERIMENT_REGISTRY.md#e27--new-positions-separated-in-both-directions), G12 made **11 errors in 1,200 decisions**, compared with 30 for classical search. The panels sampled different positions.
+
+[Comparison and uncertainty](docs/BEST_AGENTS.md) · [Methodology](docs/milestones/M3_M15_REPORT.md) · [All experiments](docs/EXPERIMENT_REGISTRY.md) · [Machine-readable results](docs/research/campaign/)
+
+## From model size to download size
+
+![The serialized G12 model costs 698 bytes, the full raw player 23,200 bytes, local Brotli compression 10,333 bytes and observed HTTPS delivery 11,963 bytes.](docs/assets/readme/size.svg)
+
+The neural model is one component of the player. The rest includes the rules, decoder, search, solver, difficulty settings and worker. The two complete player files compress to **10.33 kB with Brotli**. HTTP compression and runtime allocation are separate measurements.
+
+| Selection build | Parameters | Serialized model | Whole player | Whole player, Brotli |
+|---|---:|---:|---:|---:|
+| Classical | 0 | 0 B | 11,906 B | 5,559 B |
+| Linear | 135 | 168 B | 14,385 B | 6,706 B |
+| A12 | 579 | 698 B | 15,093 B | 7,184 B |
+| G12 | 579 | 698 B | 15,093 B | 7,185 B |
+| **Released Master with extended solver** | **579** | **698 B** | **23,200 B** | **10,333 B** |
+
+Linear was the smallest learned finalist within two percentage points of the top selection score. Four-bit weights saved bytes but raised move errors in the tested alternatives. Extending the exact solver beyond the initial 3-vs-3 component added 8,107 raw bytes to G12.
+
+<details>
+<summary><strong>Compare score against total player bytes</strong></summary>
+
+![Observed selection frontier. Classical, Linear and G12 trade larger raw files for higher scores. A12 has the same raw size as G12 and a slightly lower observed score.](docs/assets/readme/frontier.svg)
+
+The plot uses trial builds from the same tournament. The differences among the learned finalists have substantial uncertainty. [Measurements and limitations](docs/BEST_AGENTS.md).
+
+</details>
+
+**Runtime.** After solving the extended endgames, tracked buffers totaled 6.79 MB. Peak Node process memory was 66.1 MiB including the runtime. In two production checks, warm search medians ranged from 65 to 178 ms on one laptop. The [deployment log](docs/DEPLOYMENT.md) separates player transfer from the full site, which also includes the interface, fonts and notices.
+
+## Where perfect play is guaranteed
+
+With **empty reserves, three to five stones on each side, zero quiet turns and no prior positions**, Master can play perfectly under the project’s match rules. The proof covers both colors and every legal opponent reply, including alternative captures.
+
+![Canonical position counts by mover and opponent material. Nine sectors cover 61,612,215 symmetry classes, including 30,914,424 in five against five.](docs/assets/readme/endgames.svg)
+
+A native retrograde solver computes the result and decisive distance of each position. A separate forward checker enumerates all legal actions. The shipped mathematical routines matched it on **61,612,215 canonical positions and 679,335,526 complete turns**, under Node.
+
+The longest forced win takes 57 turns. Along a shortest winning strategy, every defense reaches a capture or terminal within **43 turns**. Captures reset the quiet clock. Strictly decreasing decisive ranks rule out repetitions on the winning line. This explains why the 50-turn draw rule still permits the win.
+
+An incoming game history can change an outcome. The bounded history check withholds a match verdict when it cannot decide. **Master can lose from the standard opening.** The compact player reconstructs these nine sectors and approximates the rest of the game.
+
+[Proof and reproduction](docs/research/FIVE_ENDINGS.md) · [Native solver](agents/endings.cpp) · [Independent verifier](tests/verify_endings.cpp) · [Production module check](tests/emitted.mjs)
+
+## Play and analyze
+
+<p align="center">
+  <img src="docs/assets/readme/mobile.jpg" width="38%" alt="Mobile German game against Meister. Black selects a stone and sees two available destinations.">
+  &nbsp;&nbsp;
+  <img src="docs/assets/readme/study.jpg" width="38%" alt="Five-against-five study in German. An arrow marks d2 to d3, the first move of a 57-turn forced win.">
+</p>
+
+Play against the computer, share a local board or watch two computers. Choose **Beginner, Easy, Normal, Club, Expert or Master**. The first two deliberately make mistakes. [Paired calibration](docs/EXPERIMENT_REGISTRY.md#e17--difficulty-calibration) checked every adjacent level.
+
+Switch between English and German, use keyboard controls, request a hint, undo a move, edit a position or explore six studies. Export a replay before refreshing. Once the page loads, decisions run entirely on your device.
+
+<details>
+<summary><strong>Explore the interactive research page</strong></summary>
+
+[![The Research page explains the evaluator, search budget and downloadable player.](docs/assets/readme/research.jpg)](https://morris-ai.pages.dev/?lang=en#research)
+
+</details>
+
+## Run locally
+
+Use Git, Node.js 24 and Python 3.12. The preview needs no tablebase, GPU, account or publisher record. Run these commands in PowerShell to install just the pinned bundler in project scratch.
 
 ```powershell
+git clone https://github.com/Pockenauer-AI/Morris.git
+Set-Location Morris
 New-Item -ItemType Directory -Force build/hosting
-Copy-Item configs/hosting/package*.json build/hosting
-npm.cmd ci --prefix build/hosting --ignore-scripts --no-audit --no-fund
-```
-
-Test, build and serve only the emitted preview.
-
-```powershell
-node tests/web_rules.mjs
-node tests/search.mjs
-node tests/study.mjs
+npm.cmd install --prefix build/hosting --no-save --ignore-scripts --no-audit --no-fund esbuild@0.28.2
 node scripts/site.mjs
 $id = (Get-Content -Raw build/site/preview.json | ConvertFrom-Json).version
-& "$HOME\miniconda3\python.exe" -B -m http.server 8100 --bind 127.0.0.1 --directory "build/site/builds/$id/preview"
+python -B -m http.server 8100 --bind 127.0.0.1 --directory "build/site/builds/$id/preview"
 ```
 
-Open [the local preview](http://127.0.0.1:8100/). Stop the server with Ctrl+C. See the [release checks](docs/DEPLOYMENT.md) for isolated browser tests, approved inputs, the production build and rollback.
-
-## Research foundation
-
-[M0](docs/milestones/M0_REPORT.md) · [M1](docs/milestones/M1_REPORT.md) · [M2A](docs/milestones/M2A_REPORT.md) · [M2B cross-checks](docs/research/CROSS_TEACHER_VERIFICATION.md) · [Performance](docs/research/MALOM_BENCHMARKS.md). Restricted M2B witnesses, its full report and the original handoff stay on the owner’s research machine. See [rights](docs/LICENSING.md) and the [research roadmap](docs/ROADMAP.md).
-
-The [Malom API](docs/TABLEBASE_API.md#m2b--standard-ultra-strong-research-binding) is for private functional and aggregate comparison only. The standalone player, training labels and practical strategies have no Malom dependency. The exact teacher for development is egwy7 with its [MIT notice](docs/EGWY7_LICENSE.txt).
-
-## Exact graph queries
-
-Follow the [teacher installation and verification guide](docs/TABLEBASE_API.md) for a fresh machine. On this laptop, with the separate research build and pinned data installed, use PowerShell in this directory.
+Visit http://127.0.0.1:8100/ and stop the server with Ctrl+C. To check the saved evidence, rules and search, run the following from the repository root.
 
 ```powershell
-$py = "$HOME\miniconda3\python.exe"
-& $py -B scripts\egwy.py status C
-& $py -B tablebase\egwy7.py query
-& $py -B tablebase\egwy7.py moves --pos 00000e/000610/00/w
-& $py -B tests\test_teacher.py
+python -B tests/test_campaign.py
+python -B tests/test_release.py
+node tests/web_rules.mjs
+node tests/search.mjs
+node tests/history.mjs
 ```
 
-WDL is for the mover. An egwy7 draw has no distance or strategic rank. History-dependent adjudication remains separate. [Qualification](docs/research/EGWY7_QUALIFICATION.md) · [3-vs-3 proof scope](docs/research/THREE_VS_THREE_VERIFICATION.md) · [Lookup performance](docs/research/TABLEBASE_BENCHMARKS.md).
+### Run on Windows
 
-## Run on Windows
+The [native build and reproduction guide](docs/LOCAL_RESEARCH.md#run-on-windows) covers MSVC, differential tests, exhaustive checks and optional external data. The [experiment registry](docs/EXPERIMENT_REGISTRY.md) records seeds, inputs, failures and reproduction commands. Repeating historical training and full evaluations requires separate data and local artifacts.
 
-From the project root in PowerShell, use the installed Visual Studio C++ tools with CMake and Ninja. The build script locates them with vswhere and uses one build job. No network access or packages required. Use Python 3.11+ for the tests. The commands below use the verified local interpreter.
+## Repository guide
 
-```powershell
-.\scripts\build.cmd
-$cli = ".\build\Release\morris.exe"
-$python = "$HOME\miniconda3\python.exe"
-& $cli inspect
-& $cli moves --play a7 b6 d7 f6
-& $cli validate --pos 00000e/000800/67/b
-& $cli serialize --play a7 b6 d7 f6 g7xb6
-& $cli perft 5 --divide
-& $cli perft 2 --pos 800006/10a000/00/w --profile match --leaf
-& $cli geometry
-.\build\Release\native_tests.exe
-& $python -B tests\test_rules.py
-& $python -B tests\differential.py
-.\build\Release\native_tests.exe --exhaustive
-& $python -B benchmarks\run.py
-```
-
-For a quick differential pass append `--games 200 --reached 1000 --synthetic 500 --malformed 100`. Use `.\scripts\build.cmd Debug` and `--build Debug` on the differential runner for assertions. Use Release for full counts and timing. For single-config CMake on another platform configure into `build/Release` with `-DCMAKE_BUILD_TYPE=Release`. Only Windows x64 was exercised.
-
-The CLI returns JSON. It defaults to history-free play. Select `--profile match` for the provisional 50-quiet-ply / threefold rules. A move such as `g7xb6` includes the capture in one ply. The CLI starts a fresh history at `--pos`, then applies `--play` in order.
-
-| Start here | Use it for |
+| Directory | Contents |
 |---|---|
-| [Engine](docs/ENGINE_SPECIFICATION.md) · [Encoding](docs/POSITION_ENCODING.md) · [Symmetries](docs/SYMMETRIES.md) | C++ API, C bridge, coordinates, masks and wire formats |
-| [Path counts](docs/PERFT_RESULTS.md) · [Performance](docs/ENGINE_BENCHMARKS.md) | Rules regression fixtures and measured single-thread baselines |
-| [Rules](docs/GAME_RULES.md) · [Architecture](docs/ARCHITECTURE.md) | State, moves, history and component boundaries |
-| [Literature](docs/research/LITERATURE_REVIEW.md) · [Implementations](docs/research/EXISTING_APPROACHES.md) | Solved scope, counts and prior results |
-| [Tablebases](docs/research/TABLEBASE_ANALYSIS.md) · [Rights](docs/LICENSING.md) · [Laptop](docs/HARDWARE_AND_STORAGE.md) | Teacher decision, storage and acquisition checks |
-| [Research plan](docs/research/RESEARCH_STRATEGY.md) · [Benchmarks](docs/research/BENCHMARK_DESIGN.md) | Hypotheses, proof obligations and comparisons |
-| [Roadmap](docs/ROADMAP.md) · [Decisions](docs/decisions/DECISION_LOG.md) · [Conventions](AGENTS.md) | Milestones, assumptions and change control |
+| [website](website/) · [agents](agents/) | Playable client, search, model decoder and exact solvers |
+| [engine](engine/) · [tests](tests/) | C++ rules, Python oracle, browser tests and independent proof checks |
+| [training](training/) · [experiments](experiments/) | Supervised fitting, controlled matches and postgame evaluation |
+| [tablebase](tablebase/) · [configs](configs/) | Research readers, experiment definitions and dependency locks |
+| [scripts](scripts/) · [benchmarks](benchmarks/) | Build, release and performance tools |
+| [docs](docs/) | [Campaign report](docs/milestones/M3_M15_REPORT.md), [proof](docs/research/FIVE_ENDINGS.md), [known weaknesses](docs/research/OPENING_STRATEGIES.md) and [next questions](docs/NEXT_ACTIONS.md) |
 
-## Reproduce the arithmetic
+The next research priority is reducing late-placement errors at the same time and size budget. Physical mobile devices and Safari remain untested.
 
-From the repository root with Python 3.11+ (standard library only), run `python -B scripts/count_positions.py`. On this laptop, PowerShell can use `& "$HOME\miniconda3\python.exe" -I -B scripts\count_positions.py`. This counts arrangements, symmetry classes and index slots by combinatorics. It neither plays games nor downloads anything. See the [count definitions](docs/research/LITERATURE_REVIEW.md#what-is-being-counted).
+## References and rights
 
-## Local data
+- Ralph Gasser, [Solving Nine Men’s Morris](https://library.slmath.org/books/Book29/files/gasser.pdf).
+- Gábor E. Gévay and Gábor Danner, [Calculating Ultra-Strong and Extended Solutions for Nine Men’s Morris](https://arxiv.org/abs/1408.0032).
+- [egwy7](https://huggingface.co/datasets/egwy7/nine-mens-morris-tables) supplied the supervised outcome labels. The project includes the [MIT notice](docs/EGWY7_LICENSE.txt) and the [approved model record](configs/release-model.json). The original tables stay external.
+- [DM Sans](website/fonts/dm-sans-OFL.txt) and [Fraunces](website/fonts/fraunces-OFL.txt) are distributed under SIL OFL 1.1.
 
-[paths.toml](configs/paths.toml) defaults to the sibling `../Morris_Data`. Future tools should honor an absolute `MORRIS_DATA` override. Its five directories are `downloads`, `tablebases`, `datasets`, `checkpoints` and `experiment_artifacts`. Keep them outside Git. No large download is authorized by this README.
-
-Both [egwy7](https://huggingface.co/datasets/egwy7/nine-mens-morris-tables) and [Malom Standard Ultra-Strong](https://www.inf.u-szeged.hu/~danner/mills/) stay outside Git. Check the [rights matrix](docs/LICENSING.md) before downstream use. No project release license has been selected.
+**No project-wide software license has been granted.** The original work remains under copyright. The separate notices apply to their respective components. Malom data and strategic labels are excluded from the release and from learning. See the [rights review](docs/LICENSING.md) and [asset provenance](docs/assets/readme/README.md).
