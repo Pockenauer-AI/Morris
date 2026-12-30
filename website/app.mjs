@@ -1,4 +1,5 @@
 import * as R from './rules.mjs';
+import {samples,masksOf,setup,record,restore} from './study.mjs';
 
 const $=id=>document.getElementById(id);
 const names=['White','Black'],tones=['light','dark'];
@@ -9,6 +10,8 @@ const modes={mode:'solo',color:0,level:'master'};
 let states=[R.position()],moves=[],p=states[0],source=null,pending=[],tip=null;
 let levelInfo='',paused=false,failure=false,focus=2,sideAI=false;
 let worker=null,ticket=0,timer=0,waiting=null,sound=false,audio;
+let draft=null,cursor=null,insight='';
+const reviewing=()=>cursor!==null;
 const cap=s=>s[0].toUpperCase()+s.slice(1);
 const bot=side=>modes.mode==='watch'||(modes.mode==='solo'&&modes.color!==side);
 const watcher=()=>modes.mode==='watch';
@@ -44,13 +47,13 @@ function stop() {
   clearTimeout(timer);
   worker?.terminate();worker=null;waiting=null;
 }
-function clear() { source=null;pending=[];tip=null; }
+function clear() { source=null;pending=[];tip=null;insight=''; }
 function interrupted() {
   stop();failure=true;
   render();
 }
 function request(hint=false) {
-  if (!onBoard()||waiting||R.result(p)||failure) return;
+  if (!onBoard()||draft||waiting||R.result(p)||failure) return;
   const id=++ticket;
   waiting=hint?'hint':'ai';
   render();
@@ -66,7 +69,19 @@ function request(hint=false) {
       clearTimeout(timer);
       if (data.error || !R.turns(p).includes(data.decision?.move)) return interrupted();
       const d=data.decision;
-      levelInfo='Depth '+d.depth+' · '+d.nodes.toLocaleString('en')+' nodes · '+Math.round(d.ms)+' ms';
+      const by=names[p.side];
+      levelInfo=by+' · '+(d.graph!=null?'Solved endgame':'Depth '+d.depth+' · '+d.nodes.toLocaleString('en')+' nodes')+
+        ' · '+Math.round(d.ms)+' ms';
+      const winner=names[d.score<0?p.side^1:p.side];
+      if(hint) {
+        if(d.graph!=null) {
+          const color=names[d.graph<0?p.side^1:p.side],distance=Math.abs(d.graph)-1;
+          insight='Exact without clocks · '+(d.graph?color+' wins in '+distance+(distance===1?' turn':' turns'):'Draw');
+          if(d.graph&&!d.score) insight+=' · Clock allows a draw';
+        } else if(d.score!=null) {
+          insight='Estimate · '+(Math.abs(d.score)<24?'Close position':winner+' favored')+' · Depth '+d.depth;
+        }
+      }
       const finish=()=>{
         if(id!==ticket||!onBoard()) return;
         waiting=null;
@@ -80,17 +95,48 @@ function request(hint=false) {
   } catch {interrupted();}
 }
 function schedule() {
-  if (onBoard()&&!failure&&!R.result(p)&&bot(p.side)&&!paused) request();
+  if (onBoard()&&!draft&&!reviewing()&&!failure&&!R.result(p)&&bot(p.side)&&!paused) request();
 }
 function commit(m) {
+  const alreadyMoved=pending.length>0;
+  const removed=R.victim(m)===31?null:cells[R.victim(m)].firstElementChild?.cloneNode(true);
   p=R.play(p,m);
   states.push(p);moves.push(m);clear();tap(R.victim(m)!==31);
-  render(true);
+  render();
+  if(!alreadyMoved)animateTurn(m);
+  if(removed&&!reduceMotion.matches) {
+    removed.classList.add('depart');
+    const [x,y]=xy[R.victim(m)];
+    removed.style.left=x/7+'%';removed.style.top=y/7+'%';
+    squares.append(removed);
+    const animation=removed.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(.42)'}],
+      {duration:185,delay:alreadyMoved?0:100,easing:'ease-in',fill:'both'});
+    animation.onfinish=()=>removed.remove();
+    animation.oncancel=()=>removed.remove();
+  }
   schedule();
+}
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
+function animateTurn(m) {
+  if(reduceMotion.matches)return;
+  const target=cells[R.to(m)],s=target.firstElementChild;
+  if(!s)return;
+  const f=R.from(m);
+  if(f===31) {
+    s.animate([{transform:'scale(1.2) translateY(-9%)',opacity:0},{transform:'scale(.96)',opacity:1},
+      {transform:'scale(1)'}],{duration:195,easing:'ease-out'});
+  } else {
+    const a=cells[f].getBoundingClientRect(),b=target.getBoundingClientRect();
+    target.style.zIndex='5';
+    const anim=s.animate([{transform:'translate('+(a.x-b.x)+'px,'+(a.y-b.y)+'px)'},{transform:'translate(0,0)'}],
+      {duration:222,easing:'cubic-bezier(.22,.62,.27,1)'});
+    anim.onfinish=anim.oncancel=()=>target.style.removeProperty('z-index');
+  }
 }
 
 function square(i) {
-  if(sideAI||waiting||failure||R.result(p)) return;
+  if(draft) {paint(i);return;}
+  if(reviewing()||sideAI||waiting||failure||R.result(p)) return;
   if (pending.length) {
     const m=pending.find(m=>R.victim(m)===i);
     if(m!=null) commit(m);
@@ -112,7 +158,7 @@ function square(i) {
   else {
     pending=possible;
     if(!possible.includes(tip)) tip=null;
-    tap();render(true);
+    tap();render();animateTurn(possible[0]);
   }
 }
 
@@ -147,16 +193,16 @@ for (let i=0;i<7;i++) {
     $('coordinates').append(node);
   }
 }
-function draw(last,drop) {
+function draw(last) {
   const placing=p.h>0,taking=!!pending.length;
   const view=taking?R.moved(p.a,pending[0]):p.a;
   const list=taking?pending:R.turns(p);
-  const can=!waiting&&!sideAI&&!failure&&!R.result(p);
+  const can=!draft&&!reviewing()&&!waiting&&!sideAI&&!failure&&!R.result(p);
   const valid=new Set(can?list.map(m=>taking?R.victim(m):placing||source===R.from(m)?R.to(m):R.from(m)):[]);
   const show=$('targets').checked,part=taking?pending[0]:last;
-  const showLast=!taking&&last!=null&&$('last').checked;
-  $('coordinates').style.display=$('coords').checked?'':'none';
-  board.classList.toggle('annotated',$('coords').checked);
+  const showLast=!draft&&!taking&&last!=null&&$('last').checked;
+  $('coordinates').style.display=$('coords').checked||draft?'':'none';
+  board.classList.toggle('annotated',$('coords').checked||!!draft);
   board.classList.toggle('contrast',$('contrast').checked);
   $('mills').replaceChildren();
   if (taking||showLast) {
@@ -171,9 +217,10 @@ function draw(last,drop) {
     });
   }
   for (let i=0;i<24;i++) {
-    const el=cells[i],piece=(view>>i&1)?p.side:(p.b>>i&1)?p.side^1:null;
+    const el=cells[i],piece=draft?((draft[0]>>i&1)?0:(draft[1]>>i&1)?1:null):
+      (view>>i&1)?p.side:(p.b>>i&1)?p.side^1:null;
     const take=taking&&valid.has(i);
-    const allowed=valid.has(i)||(!taking&&i===source)||(taking&&i===R.to(pending[0]));
+    const allowed=!!draft||valid.has(i)||(!taking&&i===source)||(taking&&i===R.to(pending[0]));
     const classes=['point'];
     if(allowed) classes.push('valid');
     if(show && valid.has(i) && piece===null) classes.push(placing?'open':'choice');
@@ -185,10 +232,9 @@ function draw(last,drop) {
       if (i===R.from(last)) classes.push('former');
     }
     if(tip!=null && (taking?R.victim(tip):placing||source!=null?R.to(tip):R.from(tip))===i) classes.push('tip');
-    if (drop && part!=null && R.to(part)===i && (taking||R.victim(part)===31)) classes.push('drop');
     el.className=classes.join(' ');
     el.tabIndex=i===focus?0:-1;
-    const description=take?'capture':selected?'selected':allowed?(taking?'cancel':piece==null?(placing?'place':'move here'):'select'):'';
+    const description=draft?'edit':take?'capture':selected?'selected':allowed?(taking?'cancel':piece==null?(placing?'place':'move here'):'select'):'';
     el.setAttribute('aria-label',[R.points[i],piece===null?'empty':names[piece],description].filter(Boolean).join(', '));
     el.setAttribute('aria-disabled',String(!allowed));
     if(el.dataset.color!==String(piece)) {
@@ -229,20 +275,41 @@ function history() {
     if(!moves.length) {
       const empty=document.createElement('p');empty.textContent='Your first move will appear here.';list.append(empty);
     }
-    for (let j=0;j<moves.length;j+=2) {
+    const offset=states[0].side;
+    for (let j=-offset;j<moves.length;j+=2) {
       const row=document.createElement('div');
-      for(const value of [(j/2+1)+'.',R.notation(moves[j]),j+1<moves.length?R.notation(moves[j+1]):'']) {
-        const item=document.createElement('span');item.textContent=value;row.append(item);
+      const number=document.createElement('span');number.textContent=((j+offset)/2+1)+'.';row.append(number);
+      for(const n of [j,j+1]) {
+        const item=document.createElement('span');
+        if(n>=0 && n<moves.length) {
+          const button=document.createElement('button');
+          button.textContent=R.notation(moves[n]);button.dataset.ply=String(n+1);
+          button.setAttribute('aria-label','Review turn '+(n+1)+', '+names[states[n].side]+' '+button.textContent);
+          button.onclick=()=>reviewAt(n+1);
+          item.append(button);
+        }
+        row.append(item);
       }
       list.append(row);
     }
     list.scrollTop=list.scrollHeight;
   }
   $('download').disabled=!moves.length;
+  $('review').disabled=!moves.length;
+  list.querySelector('[aria-current]')?.removeAttribute('aria-current');
+  if(reviewing()) {
+    const mark=list.querySelector('[data-ply="'+cursor+'"]');
+    if(mark) {
+      mark.setAttribute('aria-current','step');
+      list.scrollTop=mark.offsetTop-list.clientHeight/2;
+    } else list.scrollTop=0;
+  }
   $('info').textContent=levelInfo;
 }
-$('historyPanel').ontoggle=()=>{ $('list').scrollTop=$('list').scrollHeight; };
-function render(drop=false) {
+$('historyPanel').ontoggle=()=>{ if(reviewing())history();else $('list').scrollTop=$('list').scrollHeight; };
+function render() {
+  $('livePanel').hidden=!!draft;$('editPanel').hidden=!draft;
+  if(draft) {editStatus();draw(null);return;}
   sideAI=bot(p.side);
   const end=R.result(p),taking=!!pending.length;
   const phase=R.phase(p);
@@ -258,20 +325,30 @@ function render(drop=false) {
       'The same position occurred three times.','50 turns without a capture.'][end];
   } else if (failure) {
     title='Search stopped';prompt='Select Retry to restart the computer player.';
-  } else if (paused&&watcher()) prompt='Paused. Resume to continue the game.';
-  else if (waiting==='hint') prompt='Looking for a suggestion…';
+  } else if (waiting==='hint') prompt='Looking for a suggestion…';
   else if (tip!=null) prompt='Suggested move · '+R.notation(tip);
+  else if (reviewing()) prompt=cursor?names[states[cursor-1].side]+' played '+R.notation(moves[cursor-1]):'Starting position';
+  else if (paused&&watcher()) prompt='Paused. Resume to continue the game.';
   else if (sideAI) prompt=cap(modes.level)+' is thinking…';
   $('status').textContent=title;
   $('prompt').textContent=prompt;
-  $('phase').textContent=end?'Game over':taking?'Capture':{Place:'Placement',Slide:'Movement',Fly:'Flying'}[phase];
+  $('insight').textContent=insight;
+  $('insight').hidden=!insight||tip==null;
+  $('phase').textContent=reviewing()?'Review '+cursor+' / '+moves.length:end?'Game over':taking?'Capture':{Place:'Placement',Slide:'Movement',Fly:'Flying'}[phase];
   $('phase').classList.toggle('capture',taking);
-  $('turn').textContent='Turn '+(moves.length+(end?0:1));
-  $('back').disabled=!(taking||source!=null||moves.length>(modes.mode==='solo'&&modes.color===1?1:0));
+  $('turn').textContent=reviewing()?'':'Turn '+(moves.length+(end?0:1));
+  $('regularActions').hidden=reviewing();
+  $('reviewBar').hidden=!reviewing();
+  $('reviewPrev').disabled=cursor===0;
+  $('reviewNext').disabled=cursor===moves.length;
+  $('resumeHere').disabled=!!end;
+  $('reviewHint').textContent=failure?'Retry':tip!=null?'Hide':'Hint';
+  $('reviewHint').disabled=!!end||!!waiting;
+  $('back').disabled=!(taking||source!=null||moves.length>(modes.mode==='solo'&&bot(states[0].side)?1:0));
   $('suggest').disabled=!!end||(!failure&&!watcher()&&(!!waiting||sideAI||taking));
   $('suggest').querySelector('span').textContent=failure?'Retry':watcher()?(paused?'Resume':'Pause'):tip!=null?'Hide':'Hint';
   $('reset').disabled=!moves.length&&!taking&&!waiting;
-  draw(moves.at(-1),drop);
+  draw(reviewing()?moves[cursor-1]:moves.at(-1));
   rack(0,end);rack(1,end);history();
 }
 $('suggest').onclick=()=>{
@@ -290,9 +367,9 @@ $('back').onclick=()=>{
   } while (moves.length && modes.mode==='solo' && bot(p.side));
   clear();render();schedule();
 };
-function reset() {
+function reset(root=states[0]) {
   stop();clear();levelInfo='';paused=false;failure=false;
-  p=R.position();states=[p];moves=[];render();schedule();
+  draft=null;cursor=null;p=root;states=[p];moves=[];render();schedule();
 }
 function dialog(id) {
   stop();$(id).showModal();render();
@@ -317,26 +394,117 @@ function setupChange() {
   })[elements.level.value];
 }
 $('new').onclick=()=>{
+  $('fileError').hidden=true;
   const elements=$('chooseForm').elements;
   for(const name of ['mode','color','level']) elements[name].value=modes[name];
   setupChange();dialog('setup');
 };
 $('chooseForm').onchange=setupChange;
+function saveSettings() {
+  const form=new FormData($('chooseForm'));
+  modes.mode=form.get('mode');modes.color=Number(form.get('color'));modes.level=form.get('level');
+}
 $('chooseForm').onsubmit=event=>{
   event.preventDefault();
-  const form=new FormData(event.currentTarget);
-  modes.mode=form.get('mode');modes.color=Number(form.get('color'));modes.level=form.get('level');
+  saveSettings();
   $('setup').close();
-  reset();
+  reset(R.position());
 };
 $('download').onclick=()=>{
-  const replay={format:'morris-turns-v1',profile:'std-match-v1',start:'start',players:{...modes},
-    moves,notation:moves.map(R.notation),position:R.text(p),result:R.result(p)};
+  const replay=record(states,moves,modes);
   const link=document.createElement('a');
   link.href=URL.createObjectURL(new Blob([JSON.stringify(replay,null,2)],{type:'application/json'}));
   link.download='morris-game.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
 };
+function reviewAt(index) {
+  if(index<0||index>=states.length)return;
+  stop();clear();levelInfo='';failure=false;
+  cursor=index;p=states[index];render();
+}
+$('review').onclick=()=>reviewAt(0);
+$('reviewPrev').onclick=()=>reviewAt(cursor-1);
+$('reviewNext').onclick=()=>reviewAt(cursor+1);
+$('reviewHint').onclick=()=>{
+  const hide=tip!=null;clear();failure=false;
+  if(hide)render();else request(true);
+};
+function leaveReview(branch) {
+  if(branch) {
+    moves=moves.slice(0,cursor);states=states.slice(0,cursor+1);
+    if(watcher())paused=true;
+  }
+  stop();clear();cursor=null;p=states.at(-1);
+  failure=false;levelInfo='';render();schedule();
+}
+$('reviewExit').onclick=()=>leaveReview(false);
+$('resumeHere').onclick=()=>leaveReview(true);
+$('load').onclick=()=>{ $('upload').value='';$('upload').click(); };
+$('upload').onchange=async()=>{
+  const file=$('upload').files[0],id=ticket;
+  if(!file)return;
+  try {
+    if(file.size>131072)throw Error('Size');
+    const data=restore(await file.text());
+    if(!$('setup').open||id!==ticket)return;
+    states=data.states;moves=data.moves;
+    modes.mode='local';paused=false;
+    $('list').removeAttribute('data-count');
+    $('setup').close();
+    reviewAt(0);
+  } catch {
+    $('fileError').hidden=false;
+    $('fileError').textContent='That file is not a valid Morris replay. Your current game is unchanged.';
+  }
+};
+
+const editForm=$('editPanel');
+function setDraft(pos) {
+  draft=masksOf(pos);
+  editForm.elements.mover.value=String(pos.side);
+  editForm.elements.brush.value='0';
+  render();
+}
+function editStatus() {
+  $('whiteTotal').textContent=R.pop(draft[0]);
+  $('blackTotal').textContent=R.pop(draft[1]);
+  try {
+    const q=setup(draft,Number(editForm.elements.mover.value));
+    $('applyEdit').disabled=false;
+    $('editMessage').textContent=names[q.side]+(R.pop(q.a)===3?' can fly.':' moves along the lines.');
+  } catch(e) {
+    $('editMessage').textContent=e.message;
+    $('applyEdit').disabled=true;
+  }
+}
+function paint(i) {
+  const mask=1<<i,choice=Number(editForm.elements.brush.value);
+  const place=choice!==2 && !(draft[choice]&mask);
+  if(place&&R.pop(draft[choice])>=9) {
+    $('editMessage').textContent=names[choice]+' already has nine stones.';
+    return;
+  }
+  draft[0]&=~mask;draft[1]&=~mask;
+  if(place)draft[choice]|=mask;
+  tap(!place);render();
+}
+$('editor').onclick=()=>{
+  stop();clear();$('setup').close();setDraft(p);
+  window.scrollTo(0,0);$('editTitle').focus({preventScroll:true});
+};
+$('blank').onclick=()=>setDraft(R.position());
+$('sampleWin').onclick=()=>setDraft(R.parse(samples[0]));
+$('sampleDraw').onclick=()=>setDraft(R.parse(samples[1]));
+$('cancelEdit').onclick=()=>{
+  draft=null;render();schedule();$('new').focus({preventScroll:true});
+};
+editForm.onchange=editStatus;
+editForm.onsubmit=e=>{
+  e.preventDefault();
+  const initial=setup(draft,Number(editForm.elements.mover.value));
+  saveSettings();reset(initial);window.scrollTo(0,0);
+};
 document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&onBoard()&&draft){$('cancelEdit').click();return;}
   if(e.key==='Escape'&&onBoard()&&(pending.length||source!=null||tip!=null)){
     clear();render();
   }

@@ -17,7 +17,7 @@ const fontHashes={
   'fonts/fraunces.woff2':'bbcd950be662f580ab8cc2d1e0108a9cd2a26f6a1e838992cd7e731fe59de09a'
 };
 export const agent=['rules.mjs','search.mjs','worker.mjs'];
-const assets=['index.html','app.mjs','style.css','mark.svg',...agent,'fonts/dm-sans-OFL.txt',
+const assets=['index.html','app.mjs','study.mjs','style.css','mark.svg',...agent,'fonts/dm-sans-OFL.txt',
   'fonts/fraunces-OFL.txt',...Object.keys(fontHashes),'egwy7.txt','_headers'];
 const reject=/(?:[A-Za-z]:[\\/]Users[\\/]|[A-Za-z]:[\\/]SPEICHER|Morris_Data|(?:file|http):\/\/127\.|localhost|sourceMappingURL|github_pat_|gh[pousr]_[0-9a-zA-Z]{20}|BEGIN [^<\n]*PRIVATE KEY|CF_API_TOKEN|CLOUDFLARE_API_TOKEN|Bearer [\w.-]{16,}|\.sec2\b|\.secval\b|\.mtb\b|\.torrent\b|\.7z\b|\.bin\b)/i;
 const sanitize=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);

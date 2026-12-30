@@ -110,7 +110,23 @@ main{flex:1}
 .contrast .point.open:before{background:#005e44;box-shadow:0 0 0 3px #fff,0 0 0 6px #004231}
 @keyframes flash{50%{scale:1.08}}
 @keyframes appear{from{transform:translateY(-18%) scale(1.13);opacity:.2}}
-.point.drop .stone{animation:appear .24s ease-out}
+#squares .depart{position:absolute;width:9.424%;translate:-50% -50%;pointer-events:none;z-index:4}
+#insight{color:var(--pine);font-size:.92rem;margin-top:8px;font-weight:600}
+#info{font-size:.81rem;color:var(--muted);text-align:center}
+#fileError{margin-top:8px;color:var(--rust);font-size:.9rem}
+#editTitle{outline:none}
+#editMessage,#setupNote{color:var(--muted);margin:9px 0 20px}
+#setupNote{font-size:.92rem}
+#brushes{margin:12px 0 4px}
+.studyLinks,.examples{display:flex;gap:6px;justify-content:space-between}
+.examples{margin-bottom:18px}
+.examples button,.studyLinks button{padding:5px 8px;min-height:40px;font-size:.86rem;background:transparent;border-color:transparent;flex:auto;color:var(--pine)}
+.studyLinks{margin:10px 0 -9px}
+#reviewBar button{white-space:nowrap}
+#list{position:relative}
+#list>div span button{min-height:32px;font-size:.92rem;font-weight:500;line-height:1;border:none;padding:4px 8px;background:transparent;border-radius:6px}
+#list>div span button[aria-current],#list>div span button:hover{background:#dce7dc;color:var(--pine)}
+#list>div span:first-child{align-self:center}
 .panel{display:flex;flex-direction:column;min-width:0}
 .subline{gap:13px;font-size:.88rem;color:var(--muted);font-weight:570}
 .tag,.badge,.role{font-size:.8rem;border-radius:30px;font-weight:650;line-height:1.25}
@@ -209,6 +225,9 @@ legend{font-size:.92rem;font-weight:650;margin-bottom:10px}
   .person{padding:13px 15px 15px}.personName{gap:7px}.rack{gap:8px}.stock,.role{font-size:.8rem}
 }
 @media(max-width:880px){
+  #brushes{margin-top:25px}
+  #editPanel .reading{margin-bottom:12px}
+  #editMessage{margin:5px 0 0}
   .game{grid-template-columns:1fr;gap:0;max-width:600px;margin:24px auto 38px}
   .surface{grid-row:2;max-width:100%}
   .panel{display:contents}
@@ -257,6 +276,9 @@ legend{font-size:.92rem;font-weight:650;margin-bottom:10px}
   footer{font-size:.77rem}
 }
 @media(max-width:390px){
+  .examples button,.studyLinks button{font-size:.8rem;padding:4px}
+  #brushes .picks label{gap:4px;font-size:.8rem}
+  #brushes .stone{width:14px}
   .wrap{width:calc(100% - 26px)}
   .brand{font-size:20px;gap:6px}.brand img{width:30px;height:30px}
   .tools{gap:0}.person{padding:9px}.subline{gap:4px}

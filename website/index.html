@@ -62,12 +62,13 @@
       <div id="squares"></div>
     </div>
   </div>
-  <div class="panel">
+  <div class="panel" id="livePanel">
     <div class="reading">
       <div class="subline"><span id="phase" class="tag">Placement</span><span id="turn">Turn 1</span></div>
       <div role="status" aria-live="polite" aria-atomic="true">
         <h1 id="status">White to play</h1>
         <p id="prompt">Place a stone on an open point.</p>
+        <p id="insight" hidden></p>
       </div>
     </div>
     <div class="racks" aria-label="Players">
@@ -80,17 +81,49 @@
         <div class="rack" aria-hidden="true"></div>
       </section>
     </div>
-    <div class="actions">
+    <div class="actions" id="regularActions">
       <button id="back" disabled><svg aria-hidden="true"><use href="#undo"/></svg>Undo</button>
       <button id="suggest"><svg aria-hidden="true"><use href="#hint"/></svg><span>Hint</span></button>
       <button id="reset"><svg aria-hidden="true"><use href="#restart"/></svg>Restart</button>
     </div>
+    <div id="reviewBar" hidden>
+      <div class="actions">
+        <button id="reviewPrev" aria-label="Previous turn">← Prev</button>
+        <button id="reviewHint">Hint</button>
+        <button id="reviewNext" aria-label="Next turn">Next →</button>
+      </div>
+      <div class="actions">
+        <button id="resumeHere">Play from here</button>
+        <button id="reviewExit">Exit review</button>
+      </div>
+    </div>
     <button id="new" class="primary"><svg aria-hidden="true"><use href="#plus"/></svg>New game</button>
     <details id="historyPanel"><summary><svg aria-hidden="true"><use href="#history"/></svg>Move history <span class="badge" id="moveCount">0</span><svg aria-hidden="true" class="end"><use href="#chevron"/></svg></summary>
       <div id="list"></div>
-      <div class="meta"><span id="info"></span><button id="download" title="Save replay" disabled><svg aria-hidden="true"><use href="#export"/></svg>Export</button></div>
+      <div class="meta"><button id="review" disabled>Review game</button><button id="download" title="Save replay" disabled><svg aria-hidden="true"><use href="#export"/></svg>Export</button></div>
+      <p id="info"></p>
     </details>
   </div>
+  <form id="editPanel" class="panel" hidden>
+    <div class="reading">
+      <h1 id="editTitle" tabindex="-1">Set up a board</h1>
+      <p id="editMessage" role="status">Choose a color and select points on the board.</p>
+    </div>
+    <fieldset id="brushes"><legend>Stones on the board</legend>
+      <div class="picks">
+        <label><input type="radio" name="brush" value="0" checked><i class="stone light"></i>White <b id="whiteTotal">0</b></label>
+        <label><input type="radio" name="brush" value="1"><i class="stone dark"></i>Black <b id="blackTotal">0</b></label>
+        <label><input type="radio" name="brush" value="2">Erase</label>
+      </div>
+    </fieldset>
+    <div class="examples"><button type="button" id="blank">Clear</button><button type="button" id="sampleWin">Win in 25</button><button type="button" id="sampleDraw">Hold a draw</button></div>
+    <fieldset><legend>Next turn</legend><div class="picks">
+      <label><input type="radio" name="mover" value="0" checked>White</label>
+      <label><input type="radio" name="mover" value="1">Black</label>
+    </div></fieldset>
+    <p id="setupNote">Start after placement with 3 to 9 stones per side. The draw clock starts at zero. A setup may be unreachable in a normal game.</p>
+    <div class="actions"><button type="button" id="cancelEdit">Cancel</button><button id="applyEdit" type="submit" class="primary">Start position</button></div>
+  </form>
 </section>
 <section class="paper" id="rules" hidden>
   <p class="eyebrow">Game guide</p><h1>How to play</h1>
@@ -103,7 +136,8 @@
   </div>
   <h2>When is it a draw?</h2><p>A game ends in a draw when the same position with the same player to move appears three times, or after 50 consecutive turns without a capture in the movement phase. A winning move takes priority.</p>
   <h2>Board controls</h2><p>Select a point to place a stone. To move, select your stone and a highlighted destination. When you form a mill, select a marked opposing stone to complete your turn. Press Escape to cancel an unfinished move. You can also use the arrow keys to navigate, then Enter or Space to select.</p>
-  <p>Turn on coordinates in Board settings. The record uses a dash for movement and × for a capture. Export saves the full sequence to your device.</p>
+  <p>Turn on coordinates in Board settings. The record uses a dash for movement and × for a capture. In Move history, select a move to review it or use Export to save the full game. Open a replay from New game to step through it on this device.</p>
+  <h2>Practice an endgame</h2><p>Choose your players in New game, then select Set up a board. Place 3 to 9 stones of each color or try one of the examples. Select a stone again to lift it. Start the position and use Hint to see the player’s recommendation. Play from here replaces the remaining moves with a new line.</p>
   <a class="primary inline" href="#play">Back to play <svg aria-hidden="true"><use href="#arrow"/></svg></a>
 </section>
 <section class="paper" id="research" hidden>
@@ -157,6 +191,9 @@
       <label><input type="radio" name="level" value="master" checked>Master</label>
     </div><p id="explain">The deepest search. Best for experienced players.</p></fieldset>
     <button class="primary" value="start">Start game <svg aria-hidden="true"><use href="#arrow"/></svg></button>
+    <div class="studyLinks"><button type="button" id="editor">Set up a board</button><button type="button" id="load">Open replay</button></div>
+    <input id="upload" type="file" accept=".json,application/json" hidden>
+    <p id="fileError" role="alert" hidden></p>
   </form>
 </dialog>
 <dialog id="settings" aria-labelledby="prefsTitle"><div class="modalTitle"><h2 id="prefsTitle">Board settings</h2><button class="icon" aria-label="Close"><svg aria-hidden="true"><use href="#close"/></svg></button></div>
@@ -165,5 +202,5 @@
   <label class="setting">Show last move<input type="checkbox" id="last" checked></label>
   <label class="setting">High contrast<input type="checkbox" id="contrast"></label>
 </dialog>
-<dialog id="confirm" aria-labelledby="confirmTitle"><h2 id="confirmTitle">Restart this game?</h2><p>The board and move history will be cleared. Your current players and difficulty will stay the same.</p><div class="actions"><button id="keep">Cancel</button><button id="again" class="primary">Restart</button></div></dialog>
+<dialog id="confirm" aria-labelledby="confirmTitle"><h2 id="confirmTitle">Restart this game?</h2><p>Return to the starting position and clear the move history. Your players and difficulty will stay the same.</p><div class="actions"><button id="keep">Cancel</button><button id="again" class="primary">Restart</button></div></dialog>
 </body></html>

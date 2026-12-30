@@ -70,7 +70,10 @@ try {
     });
     metrics.screens[id]=layout;
     assert.ok(layout.scroll<=width,'horizontal overflow '+id);
-    for (const stone of await page.locator('#play:not([hidden]) #squares .stone').all()) {
+    await page.locator('#squares .depart').first().waitFor({state:'detached'});
+    await page.evaluate(()=>Promise.all(document.getAnimations().filter(a=>
+      Number.isFinite(a.effect?.getTiming().iterations)).map(a=>a.finished.catch(()=>{}))));
+    for (const stone of await page.locator('#play:not([hidden]) #squares .point .stone').all()) {
       const {width:w,height:h}=await stone.boundingBox();
       assert.ok(w>layout.board*.08 && w<layout.board*.12 && Math.abs(w-h)<1,
         'Rendered stone size '+[id,w,h,layout.board]);
@@ -151,7 +154,44 @@ try {
   assert.equal(exported.position,text(state));
   assert.equal(exported.result,result(state));
   assert.equal(text(replay('start',exported.moves).at(-1)),exported.position);
+  await click('#review');await click('#reviewNext');
+  assert.equal(await page.locator('#phase').textContent(),'Review 1 / '+path.length);
+  assert.equal(await page.locator('#squares .point .stone').count(),1);
+  await click('#reviewPrev');await click('#reviewExit');
+  await waitPly(path.length);
+  await click('#new');
+  const upload=data=>page.locator('#upload').setInputFiles({name:'match.json',mimeType:'application/json',
+    buffer:Buffer.from(JSON.stringify(data))});
+  await upload({...exported,moves:[456000]});
+  await page.locator('#fileError').waitFor();
+  await waitPly(path.length);
+  await upload(exported);await page.locator('#reviewNext').waitFor();
+  await click('#reviewNext');await click('#reviewNext');await click('#resumeHere');
+  await waitPly(2);
+  await clicks(path[2]);await waitPly(3);
   await click('#historyPanel summary');
+  await click('#new');await click('#editor');await click('#blank');
+  assert.ok(await page.locator('#applyEdit').isDisabled());
+  await point(3);assert.equal(await page.locator('#whiteTotal').textContent(),'1');
+  await click('label:has(input[name=brush][value="1"])');
+  await point(3);assert.equal(await page.locator('#whiteTotal').textContent(),'0');
+  await click('#sampleWin');
+  await snapshot('study',1280,800);
+  await snapshot('study-phone',390,844);
+  await click('#applyEdit');await waitPly(0);
+  assert.equal(await page.locator('#phase').textContent(),'Flying');
+  await click('#suggest');await page.locator('#insight').waitFor();
+  await snapshot('flying-hint',390,844);
+  if(manifest.files['three.mjs'])assert.match(await page.locator('#insight').textContent(),/White wins in 25 turns/);
+  await click('#suggest');
+  await click('#new');await click('#editor');await click('#sampleDraw');
+  await click('label:has(input[name=mover][value="1"])');
+  await click('#applyEdit');
+  assert.equal(await page.locator('#status').textContent(),'Black to play');
+  await click('#new');await click('#editor');await click('#blank');await click('#cancelEdit');
+  assert.equal(await page.locator('#squares .point .stone').count(),6);
+  await setup('local');
+  assert.equal(await page.locator('#squares .point .stone').count(),0);
   await click('nav a[href="#rules"]');await page.locator('#rules').waitFor();
   await snapshot('guide',390,844);
   await click('nav a[href="#research"]');await page.locator('#research').waitFor();

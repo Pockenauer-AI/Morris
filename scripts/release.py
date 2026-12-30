@@ -65,7 +65,7 @@ def check_bundle(commit):
 
 
 def tests(public):
-    for name in ("web_rules","metrics","search"):
+    for name in ("web_rules","metrics","search","study","practical"):
         run("node",f"tests/{name}.mjs")
     run("node","scripts/site.mjs",*(["--public"] if public else []))
     run("node","tests/browser.mjs","public" if public else "preview",timeout=190)
