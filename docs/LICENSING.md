@@ -68,3 +68,9 @@ The [authors' page](https://www.inf.u-szeged.hu/~danner/mills/) expressly offers
 **Unsent draft for the owner**
 
 > Dear Dr. Gévay and Dr. Danner, we are studying compact Nine Men's Morris players using the Standard 1.1.0 Ultra-Strong release, Std_DD_89adjusted.7z. Could you clarify which license covers the sectors and adjusted key, including private automated queries, retained labels, ML training and distillation? May we publish small examples, label sets, exact subsets or trained weights, including quantized browser models? What attribution, retention, source or other conditions apply to each? Thank you.
+
+## Approved production model
+
+The 30 December 2026 selection [lock](../configs/contenders.json) and [tournament](research/campaign/e15.json) select g12-trap. The approval covers the single 698-byte MNN1 INT8 file encoded in [parameters.mjs](../website/parameters.mjs) and identified in the [release record](../configs/release-model.json). SHA-256 `64bed591d781d90b7672885ed550221f9f6489b8abea7ec6b5c220ee3874bfa4`. Seed 3001, epoch 16, 44 invariant features, 12 hidden units, 3 outputs. These are aggregate learned parameters. The evaluator has no keyed exceptions or replay data.
+
+Trace the training input through [initial sampling](../experiments/sample.py), [mined positions](../experiments/active.py), [standalone trajectories](../experiments/practice.py) and [fitting](../training/practice.py). Every supervised label comes from [egwy7 revision a08e2ec](https://huggingface.co/datasets/egwy7/nine-mens-morris-tables/tree/a08e2ecd05590ffaf6c045efcac3c5b06b914e10). MIT evidence and the retained notice support distributing this one model under the confirmed scope. No upstream records, code, label files, secondary weights or strategic databases accompany it. Both compact endgame algorithms reconstruct from game geometry alone. The older restriction on Malom and separate approval for future models continue.

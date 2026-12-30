@@ -1,1 +1,1 @@
-{"candidate":"classic-reduce","bytes":0,"sha256":null}
+{"approved":true,"bytes":698,"candidate":"g12-trap","evidence":"46867a88ea19d63452a5871e435b056501bf88ee20926a3cc301e88d870fd3d6","format":"MNN1 int8","license":"MIT","notice":"c76ec13f4e0bca88e2ce487867d3bee6f0e8ad7c25228df05ed0d53ba2746ad9","parameters":579,"sha256":"64bed591d781d90b7672885ed550221f9f6489b8abea7ec6b5c220ee3874bfa4","source":"egwy7@a08e2ecd05590ffaf6c045efcac3c5b06b914e10","split":"morris-f1-1009","training":"distribution"}
