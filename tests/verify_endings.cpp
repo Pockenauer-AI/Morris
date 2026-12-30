@@ -10,6 +10,11 @@
 #include <vector>
 #include <limits>
 #include <stdexcept>
+#include <cstdio>
+#ifdef _WIN32
+#include <fcntl.h>
+#include <io.h>
+#endif
 using namespace morris;
 
 namespace {
@@ -48,6 +53,20 @@ struct Proof {
 };
 
 struct Checks {
+    // Optional forward comparison stream. Only explicit fields cross the pipe.
+    // Six little-endian board bytes, signed rank, legal count, first best ordinal,
+    // then (move low byte, high byte, signed parent action rank) for each turn.
+    bool stream=false;
+    Bytes buffer;
+    void flush() {
+        if(buffer.empty())return;
+        require(std::fwrite(buffer.data(),1,buffer.size(),stdout)==buffer.size(),"comparison pipe");
+        buffer.clear();
+    }
+    void append(std::uint32_t x,int n) {
+        for(int i=0;i<n;++i)buffer.push_back(Byte(x>>(8*i)));
+    }
+    std::ostream& log() const {return stream?std::cerr:std::cout;}
     // Enumerate masks by integer value and canonicalize through M1, independently
     // of the solver's combinatorial ranks, point maps and orbit weights.
     std::vector<Mask> sets[3];
@@ -119,6 +138,12 @@ struct Checks {
             Moves list;
             generate(p,list);
             const int v=value(f.ranks[i]),j=f.picks[i];
+            if(stream) {
+                if(buffer.size()>=256*1024)flush();
+                require(list.count<256,"stream degree");
+                append(p.us(),3);append(p.them(),3);
+                buffer.push_back(Byte(v));buffer.push_back(Byte(list.count));buffer.push_back(Byte(j));
+            }
             require(!v||(v>0?v%2==0:v%2==-1),"rank parity");
             require(f.outcomes[i]==(v>0?2:v<0?0:1),"WDL code");
             if(list.count==0) {
@@ -152,6 +177,10 @@ struct Checks {
                     }
                     unmake(p,u);
                     const int option=child>0?-1-child:child<0?1-child:0;
+                    if(stream) {
+                        require(option>=-127&&option<=127,"stream action rank");
+                        append(m.code,2);buffer.push_back(Byte(option));
+                    }
                     if(utility(option)>utility(opt)) {opt=option;which=k;}
                     if(code>=2)fast=std::min(fast,2*(code-2)+2);
                     if(v<0)require(child>0&&child<-v,"losing continuation does not decrease rank");
@@ -188,7 +217,8 @@ struct Checks {
             }
         }
         require(i==f.size&&images==32ull*f.size,"incomplete coverage");
-        std::cout<<"{\"sector\":\""<<f.name<<"\",\"literal\":"<<2*f.raw<<",\"checks\":"<<images
+        if(stream)flush();
+        log()<<"{\"sector\":\""<<f.name<<"\",\"literal\":"<<2*f.raw<<",\"checks\":"<<images
                  <<",\"terminal\":"<<terminal<<",\"classes\":"<<f.size<<",\"turns\":"<<edges<<"}\n";
     }
     void verify(const Path& dir,int stop) {
@@ -203,15 +233,21 @@ struct Checks {
             auto& f=files[a-3][b-3];
             if(a+b>6&&!f.ranks.empty())check_sector(f);
         }
-        std::cout<<"{\"seconds\":"<<std::chrono::duration<double>(Clock::now()-t).count()<<"}\n";
+        if(stream)require(std::fflush(stdout)==0,"flush pipe");
+        log()<<"{\"seconds\":"<<std::chrono::duration<double>(Clock::now()-t).count()<<"}\n";
     }
 };
 }
 int main(int argc,char** argv) try {
-    require(argc==3,"verify_endings <directory> <level 1..6>");
+    require(argc==3||(argc==4&&std::string(argv[3])=="--stream"),
+            "verify_endings <directory> <level 1..6> [--stream]");
     const int limit=std::stoi(argv[2]);
     require(limit>=1&&limit<=6,"level");
     Checks checker;
+    checker.stream=argc==4;
+#ifdef _WIN32
+    if(checker.stream)require(_setmode(_fileno(stdout),_O_BINARY)!=-1,"binary output mode");
+#endif
     checker.verify(argv[1],limit);
     return 0;
 } catch(const std::exception& e) {

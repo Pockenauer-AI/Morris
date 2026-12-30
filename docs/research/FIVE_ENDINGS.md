@@ -42,7 +42,15 @@ The native solver took 51.652 s with peak sampled working set 938,573,824 B. For
 
 For 4v5, 5v4 and 5v5, reconstruct just **44,566** decisive classes. Reverse a legal capture from a lost lower-sector child, checking mill completion and victim protection. Seed blocked or all-capturing losses. Propagate over reversed quiet slides, and classify a loss only when every legal action leads to a known opponent win. Finish both mixed sectors before 5v5. A missing sparse entry is interpreted as a draw only after completing this generation and checking the construction exhaustively. An incomplete external lookup is always an error.
 
-[JavaScript verification](../../tests/five.mjs) checks the fresh reconstruction against the certified native bytes. For each representative it checks rank, legal actions, best ordinal, absence of any superior action and rank under all 16 images. The [four-sector check](../../tests/four.mjs) covers the earlier component. [Bundle tests](../../tests/bundle.mjs) and real browsers separately compare shipped code on fixtures. Exhaustive execution covered the source algorithms. Browser parity was sampled.
+[JavaScript verification](../../tests/five.mjs) checks the fresh reconstruction against the certified native bytes. For each representative it checks rank, legal actions, best ordinal, absence of any superior action and rank under all 16 images. The [four-sector check](../../tests/four.mjs) covers the earlier component.
+
+### Checking the actual release
+
+[E28 receipts](campaign/emitted.json) · [stream driver](../../experiments/pipe.py) · [emitted module checks](../../tests/emitted.mjs)
+
+The forward verifier streamed each representative and all its actions directly to Node 24.12. We checked the public SHA-256 digests of the minified worker and rules first. A local module hook appended only an export list for inspection. It left each executable operation intact. Across **61,612,215 representatives and 679,335,526 turns** the shipped solver agreed on the signed rank, complete ordered action codes, merit of every action and first optimal ordinal, including all 149 blockades. The two processes exchanged 2,592,516,513 bytes through a pipe. These records are absent from the player.
+
+We ran the shipped match choice at every nonterminal representative with fresh history and alternating absolute colors. Where possible we proposed an inferior move, corrected in all 2,318,363 cases. We also proposed the final action where it was optimal and had alternatives, preserving all 59,906,212 such choices. The direct 3v3 path passed on every representative. Integration through the full guard was sampled on 61,798 roots. [Bundle tests](../../tests/bundle.mjs) and [live browser tests](../DEPLOYMENT.md) exercise the surrounding worker, messages, replay and interface on samples. The exhaustive test concerns the mathematical routines of this specific build under Node. It does not cover every browser execution or arbitrary incoming history.
 
 | Representation | Uncompressed B | gzip B | Brotli quality 9 B |
 |---|---:|---:|---:|
@@ -78,4 +86,10 @@ node experiments/phasebound.mjs $art
 node tests/history.mjs
 node tests/study.mjs
 node tests/bundle.mjs
+# For E28, use the matching e8dcaf5 public build, Node 24.12 and updated native verifier.
+scripts\build.cmd
+python -B experiments/pipe.py 1
+python -B experiments/pipe.py 6
 ```
+
+The local [rebuild](../../scripts/reproduce_release.py) verifies the historical release against its manifest. The stream check expects its two emitted modules under the original [public build directory](../DEPLOYMENT.md). Any different build requires new manifest pins and a review of its exported symbol names.

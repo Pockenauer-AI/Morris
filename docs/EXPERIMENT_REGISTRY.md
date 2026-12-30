@@ -230,3 +230,89 @@ Overall 61 wins, 114 draws, 17 losses, no censors. Paired opening score 61.46% (
 The original 120k G12 including E06 missed 231 of 304 longest 3v4 wins. On `000013/080c80/00/w`, g4–d7 draws while a7–b4 wins in 33. G12 resisted suboptimally in 12 of 33 longest 4v3 losses and missed nine of 182 decisive playable 4v4 outcomes. Six blocked 4v4 roots were excluded. E16 restored all 240 outcome errors and 12 other distance errors on 519 decisions. This is a deliberately difficult subset, not a population error rate. The extended check left the ordinary E14–15 samples unchanged.
 
 Node 24.12, forced collections after each stage. The 1,051,264 B search buffers, 65,648 B pressure buffers, 2,552 B expanded net and other arrays increased ArrayBuffer use from 18,959 to 1,139,001 B. The 3v3 solution took it to 1,535,705 B. With the larger component it stabilized at 6,784,949 B through three repeated series. At the end, JS heap used 5,371,136 B and process peak was 60,236 KiB including Node. These are local runtime measurements, not a claim about a browser tab's total memory. See the production receipt for offline verification, initialization, timings and measured HTTPS bodies.
+
+## E20 · Exact 3–5 stone sectors
+
+At `3b9807b` and `a9c6457`, extend E16 and check the actual rank witnesses. [Proof and commands](research/FIVE_ENDINGS.md) · [native](research/campaign/native-five.json) · [browser code](research/campaign/browser-five.json). All nine ordered material pairs with zero reserves, including terminals, either color. Deterministic enumeration, no teacher or random seed. Among 61,612,215 classes the outcome counts were 944,178 wins, 60,620,693 draws and 47,344 losses. The independent forward traversal covered 679,335,526 turns. The 57-turn maximum decisively exceeds the 50-turn draw clock, but the next capture or terminal is at most 43 turns away under shortest winning actions and arbitrary losing defenses. The rank strategy solves fresh matches in this domain. Earlier histories require separate checks. Signed ranks compressed to 206,246 B and action ordinals to 433,516 B with sector-wise Brotli quality 9. The public code reconstructs the answers without stored positions.
+
+## E21 · Qualification and production
+
+[Plan](../configs/endgame-study.json) · [offline receipt](research/campaign/qualification-five.json) · [live receipt](research/campaign/public-five.json). Run after E18. Use `$art` from the [closed-sector procedure](research/FIVE_ENDINGS.md#reproduction).
+
+```powershell
+node experiments/edge-five.mjs $art
+node experiments/coverage.mjs $art
+python -B experiments/recheck.py
+python -B experiments/openings.py extension
+python -B experiments/fortress.py --extension
+python -B experiments/levels.py champion5
+node --expose-gc experiments/retained.mjs $art
+node experiments/footprint.mjs $art
+```
+
+Among 151 hard five-stone examples, the new solver corrected 15 outcome errors and one further distance error. In the 57-turn win `005502/3c0010/00/w`, d6–b6 draws, d2–d3 wins. On E14, 783 roots received solved answers and all choices remained identical. The first changed decisions affected one E15 game and two E18 games. Replaying the affected pairs and adjudicating all 384 games kept the scores unchanged. Updated harm totals were 66 / 3,995 in E15 and 86 / 5,817 in E18. The latter includes 57 lost draws in 4,347 drawn decisions. The new exact-opponent stress panel used 16 fresh drawn openings, both colors, seed 4817. Master drew 27 and lost five as White. Seven errors in 1,378 theoretical draw decisions, with 1,444 total moves. No win against the reference. Against Expert the retest again gave 25 / 7 / 0.
+
+The complete release cost 23,200 B, +4,174 over E16. Peak repeated-play Node RSS was 67,708 KiB. See [production measurements](DEPLOYMENT.md) for time and actual delivery. The earlier G12 release remained visible briefly after uploading `e8dcaf5`. Failed identity verification was repeated after propagation. A readiness test now waits for the correct HTML digest. Both tested browsers passed gameplay, cancellation and offline decision parity. [Archive reconstruction](research/campaign/reproduction.json) matched all 12 artifacts.
+
+## E22 · Fixed opening responses and an actual loss
+
+[Protocol and case](research/OPENING_STRATEGIES.md) · [response tree](research/campaign/prefix.json) · [live challenge](research/campaign/challenges.json). No tuning or learning. Fixed 120,000-node Master kept at least a graph draw after both of the opponent's first two moves in every reachable line. It dropped 51 out of 352 available wins. On the deliberately difficult follow-up, one of 16 chosen lines beat it. Two separately played controls drew. The decisive game reproduced from start in both browsers, including replay import and export. A first UI assertion read the empty Black history cell for a White move. Selecting the numbered ply fixed the test. The complete [60-turn replay](../tests/fixtures/master-loss.json) is a counterexample to perfect play.
+
+## E23 · How forgiving are the low levels?
+
+[Data](research/campaign/access.json). Run `python -B experiments/levels.py access`. From the empty start, 120 seeded pairs per comparison using the release's in-game seed schedule, seed 5381. The simple control chooses randomly among captures when possible. The blocking version also blocks an imminent placement mill when there is no capture. Otherwise both choose uniformly. Each cell gives the **control's** W / D / L against the selected level.
+
+| Opponent control | Beginner | Easy | Normal |
+|---|---:|---:|---:|
+| Uniform | 48 / 2 / 190 | 5 / 0 / 235 | 0 / 0 / 240 |
+| Capture | 211 / 0 / 29 | 72 / 0 / 168 | 0 / 0 / 240 |
+| Capture and block | 227 / 1 / 12 | 145 / 0 / 95 | 2 / 3 / 235 |
+
+All 2,160 games replayed in M1 without truncation. Beginner is forgiving if a player takes offered mills. Blocking significantly changes what Easy demands. Normal is a large step. No human difficulty rating follows from automated opponents.
+
+## E24 · Finite strategy certificates
+
+[Results](research/campaign/opening.json) · [format, coverage, verification and commands](research/OPENING_STRATEGIES.md). Deterministic, graph-relative strategies after two through six arbitrary opposing placements. No model parameters. At six, 476,449 decisions cover 83,976,200 histories and the native and independent diagram checks agree with the minified decoder on every selected action. Stored payload 281,789 B for both colors together, plus 3,050 B minified reader and 64 B digest metadata. Verification relative to egwy7 stops at the frontier. No claims for the remainder of the game. Keep these records external.
+
+## E25 · Exact opening followed by approximate search
+
+[Locked plan](../configs/opening-study.json) · [data](research/campaign/bridge.json). Seed 5449, 16 matched groups with two colors and two varied opponents, 192 games. G12 with no opening overlay took 80.47% of points. Three-turn and six-turn opposing horizons reached 67.19% and 68.75%. Paired bootstrap changes were −13.28 and −11.72 points, both intervals below zero. All 640 prescribed actions were rank-optimal. All 78 lost outcomes in the two experimental arms occurred after handing play back to search. Repetitions of the same games limit interpretation. Reject both additions. Retain the original G12 and no recoverable opening records in the client.
+
+## E26 · Reproducibility and neighboring positions
+
+[Independent re-fit and overlap audit](research/campaign/retrain.json). Run `python -B training/reproduce.py` and `python -B experiments/neighbors.py` after the original campaign. The second pass derived spatial images from coordinates and recomputed every F1 assignment on 697,642 families. It verified all 670,182 training and validation values and distances directly, retaining sentinel −2 on 27,460 reserved families. Seed 3001. A new 18-epoch fit with independent scratch matched the feature digest, validation curve, selected epoch 16 and both floating-point and 698-byte quantized model files exactly. Peak process 489,398,272 B, elapsed 119.47 s. This repeats the fit from the existing collections on the same laptop.
+
+Across the broader collection including pilot rows there were 645,644 training and 31,364 validation families, none identical to an E14 test family. However, 213 of the 3,600 E14 test roots occurred as children while computing optimal sets for a discarded policy experiment and locating training weaknesses. Its roots were partitioned, its complete child sets crossed partitions. These implicit queries and graph adjacency limit independence. Omitting these 213 roots left G12 with 67 errors in 3,387. Excluding all direct neighbors of both training and validation in **both directions** left 1,041 roots. G12, A12, Linear and classical had 24, 31, 33 and 48 errors respectively. This is post hoc. E27 applies the stronger filter prospectively.
+
+## E27 · New positions separated in both directions
+
+[Protocol](../configs/separation.json) frozen at `4ba3679` · [evidence](research/campaign/separation.json). Run `python -B experiments/apart.py` then `python -B experiments/score_apart.py --jobs 3`. Requires the registered history logs in the external campaign directory. The generator froze the same board hash on two passes. Seed 6133 generated fresh trajectories and setups in F1 partition 2. At most one root per game. The exclusion pool covered 966,890 prior families including 11,614 logged games, with 13,477,499 legal transitions examined. Neither an identity nor a directed edge joins a new root to that pool or another chosen root. This does not exclude multi-step relationships, unlogged internal search leaves or reuse of the general board geometry.
+
+All four fixed players recorded 1,200 decisions at 120k nodes before any reference label was requested. Reference evaluation checked all 15,042 actions with full backups. The cohort had 519 wins, 419 draws and 262 losses. Counts below are avoidable outcome errors, then unique correct choices and full optimal-distance decisions. Rows exclude exact endgame roots and deliberately sample late placement and movement equally.
+
+| Player | Game placement / 400 | Game movement / 400 | Setup placement / 200 | Setup movement / 200 | Total / 1,200 | Unique / 176 | Progress / 1,200 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Master | 6 | 1 | 4 | 0 | 11 | 170 | 1,093 |
+| A12 | 7 | 2 | 4 | 2 | 15 | 169 | 1,112 |
+| Linear | 10 | 3 | 6 | 2 | 21 | 161 | 1,090 |
+| Classical | 11 | 5 | 9 | 5 | 30 | 155 | 1,082 |
+
+Master gave up eight wins and lost three draws, with no direct win-to-loss error. Its error rate was 0.92% (stratified 95% interval 0.42–1.50%). Against classical the paired reduction was 1.58 percentage points (0.75–2.42). Against A12 it was 0.33 points (−0.17 to +0.83), and A12 had more optimal-distance turns. Seed 6137, 10,000 resamples. Node CPU totaled 337.045 seconds. This is a separate distribution from E14 and its rates must remain separate.
+
+## E28 · Compare the release routines to every certified action
+
+[Receipts](research/campaign/emitted.json) · [proof and commands](research/FIVE_ENDINGS.md#checking-the-actual-release). After verifying source logic, test the exact minified modules served for `e8dcaf5`. Start with `python -B experiments/pipe.py 1` and repeat for 6. The same native executable also passed the ordinary nonstreaming 3v3 check. The full run took 639.75 seconds, sampled native CPU 411.78 s and measured Node CPU 296.39 s, with respective process peaks 325,394,432 B and 103,301,120 B.
+
+No discrepancies in signed rank, legal sets, order, action merit or first best move over all 61,612,215 representatives and 679,335,526 turns. All 149 blockades lost. At every playable representative the fresh-history decision respected the correct rank. It replaced every one of 2,318,363 intentionally inferior proposals. An extra check preserved a last-action tie on 59,906,212 roots. All 3v3 shortcut decisions agreed. The full guard was checked on 61,798 cases at a stride of 997. This exercises the actual shipped mathematical code under Node with an added export list. Engine-to-interface parity and nonempty histories remain separately sampled. No playing logic or payload changed.
+
+## E29 · Isolate the pressure preference
+
+[Predeclared check](../configs/pressure-check.json) at `8507021` · [paired evidence](research/campaign/preference.json). Seed 6257. Draw 32 fresh, graph-drawn F1 test families after 6–13 witnessed turns, excluding logged prior families and earlier openings. Accepted 32 in 1,057 attempts. Run `python -B experiments/preference.py --trial --jobs 2` then `python -B experiments/preference.py --jobs 3`. The pilot pair counts once. Keep G12, reductions, exact sectors and match handling fixed. Change only the 35-point pressure preference, charging additional work to the same 120k-node ceiling. Pair by opening, both seats, maximum 600 turns. The common opponent is G12 with pressure at 12k. Direct play is 120k against 120k with pressure as the measured player. Full reference access is confined to setup and postgame checks.
+
+| Match | W / D / L | Score (95%) | Graph errors / moves | Draws lost / drawn turns | Fastest / delayed wins retained | Conversions | Node CPU s |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Pressure vs 12k | 19 / 41 / 4 | 61.72% (54.69–67.97) | 38 / 2,002 | 21 / 1,566 | 295 / 57 | 19 / 28 | 412.55 |
+| No pressure vs 12k | 27 / 34 / 3 | 68.75% (62.50–75.00) | 31 / 1,870 | 18 / 1,372 | 360 / 68 | 27 / 33 | 381.64 |
+| Direct | 10 / 47 / 7 | 52.34% (46.09–57.81) | 33 / 2,177 | 19 / 1,871 | 128 / 130 | 10 / 14 | 784.25 |
+
+All 192 games completed. Against the 12k control the paired change was **−7.03 percentage points** (95% interval −15.63 to 0.00). The direct score interval includes equality. These opponent-specific observations do not support claiming a general practical benefit from the standalone preference. E08 studied a different exact safety filter. Keep the original frozen selection. E29 adds no data to the player.
