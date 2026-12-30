@@ -9,7 +9,10 @@ import json
 
 w=Watch(640,64<<20,750)
 tag=sys.argv[1]
-bounded(["node","experiments/levels.mjs",str(OUT),tag],600)
+if tag not in ("steps3","champion5","access"):
+    raise ValueError("Unknown web difficulty study")
+entry="experiments/access.mjs" if tag=="access" else "experiments/levels.mjs"
+bounded(["node",entry,str(OUT),tag],600)
 path=OUT/(tag+"-replays.json")
 rows=json.loads(path.read_text())
 stats=OUT/(tag+"-tiers.json")

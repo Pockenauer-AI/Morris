@@ -89,7 +89,7 @@ def browsers(where):
 
 
 def tests(public):
-    for name in ("web_rules","metrics","search","study","practical","history","pack","bundle"):
+    for name in ("web_rules","metrics","search","study","practical","history","pack","bundle","readiness"):
         run("node",f"tests/{name}.mjs")
     run("node","scripts/site.mjs",*(["--public"] if public else []))
     browsers("public" if public else "preview")
@@ -139,6 +139,7 @@ def verify(commit,version):
         time.sleep(4)
     else:
         raise RuntimeError("Confirm production propagation before reporting success")
+    run("node","tests/readiness.mjs","--live",timeout=88)
     receipt={"manifest":m,"browsers":browsers(URL),
              "deployment":dep["Deployment"],
              "project":PROJECT,"url":URL,"wrangler":version}

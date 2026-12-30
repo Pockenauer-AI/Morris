@@ -1,0 +1,29 @@
+{
+  "revision": "e8dcaf5253442718b813e82a05c0871a2898c049",
+  "hypothesis": "Do finite rank-optimal opening strategies improve actual results when the same Master plays the remaining turns?",
+  "variants": [
+    0,
+    3,
+    6
+  ],
+  "policy": "OP01",
+  "level": "g12-trap",
+  "seed": 5449,
+  "groups": 16,
+  "opponents": [
+    "varied-classical",
+    "varied-G12"
+  ],
+  "openingPly": 12,
+  "cap": 600,
+  "bootstrap": 10000,
+  "bootstrapSeed": 5471,
+  "protocol": [
+    "Both colors from the normal empty start for each opponent and seed. All anchors and game rules are frozen. No retuning, release changes or model training.",
+    "A 0 player uses only the shipped Master with its fixed 120000-node limit and no timer. A 3 or 6 player follows its independent finite rank strategy until its prescribed boundary, then the identical Master.",
+    "Opponents vary orientation and budget through their first six moves. Classical takes 3000 to 18000 nodes then 20000, using late move reductions and no quiescence. G12 takes 12000 to 100000 with pressure then uses fixed Master at 120000.",
+    "Check all turns with native matches offline. Use the exact reference to count WDL drops separately inside the mandated prefix and after it, conversion, defense and decision costs. Verify zero harm and optimal decisive distances at each policy action.",
+    "Count half a point for a draw. Report paired score changes by resampling 16 seeds with replacement, retaining both seats and both opponents. Distinct trajectories may repeat. Interpret the intervals as conditional on these stochastic opponents.",
+    "First run one seed per variant for integrity. Keep that seed in the full panel, count once. Preserve all outcomes. Censored games are never draws. Only aggregate data and source code may enter Git."
+  ]
+}
