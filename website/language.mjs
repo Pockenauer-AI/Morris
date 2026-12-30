@@ -19,6 +19,7 @@ const dictionary={
   'Normal':'Normal','Club':'Verein','Expert':'Experte','Master':'Meister','Start game':'Spiel starten',
   'Black strength':'Spielstärke Schwarz','Same as White':'Wie Weiß',
   'Win in 33':'Sieg in 33 Zügen','Win in 9':'Sieg in 9 Zügen',
+  'Win in 3':'Sieg in 3 Zügen','Win in 57':'Sieg in 57 Zügen',
   'Language':'Sprache','Show coordinates':'Koordinaten anzeigen','Show legal points':'Mögliche Züge zeigen',
   'Show last move':'Letzten Zug zeigen','High contrast':'Hoher Kontrast',
   'Restart this game?':'Partie neu starten?',

@@ -68,7 +68,7 @@ export async function probe(page,context,workerName) {
     const {decision:d,elapsed}=observations[i],r=reference[i],p=boards[i];
     assert.ok(d&&turns(p).includes(d.move)&&d.nodes<=120000);
     metrics.equalMoves+=+(d.move===r.move);
-    const same=['move','score','depth','nodes','probeHits','leaves','graph'].every(k=>d[k]===r[k]);
+    const same=['move','score','depth','nodes','probeHits','leaves','graph','match','changedRank'].every(k=>d[k]===r[k]);
     if(!same) {
       // Only a genuinely exhausted wall-clock budget may explain less work.
       assert.ok(d.ms>=1090&&d.nodes<r.nodes&&d.depth<=r.depth,'Unexplained search divergence on fixture '+i);
@@ -88,11 +88,12 @@ export async function probe(page,context,workerName) {
   metrics.meanDepth=metrics.depth/(boards.length-metrics.solved);
   assert.equal(observations[1].decision.graph,26);
   assert.equal(observations[2].decision.graph,0);
-  for(const [index,rank] of [26,0,34,10].entries()) {
+  for(const [index,rank] of [26,0,34,10,4,58].entries()) {
     assert.equal(observations[1+index].decision.graph,rank);
-    assert.equal(observations.at(index-4).decision.graph,rank);
+    assert.equal(observations.at(index-samples.length).decision.graph,rank);
+    assert.equal(observations[1+index].decision.match,Math.sign(rank));
   }
-  assert.ok(metrics.solved>=8);
+  assert.ok(metrics.solved>=2*samples.length);
   return metrics;
 }
 

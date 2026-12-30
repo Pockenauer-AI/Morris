@@ -2,10 +2,11 @@ import assert from 'node:assert/strict';
 import {setup,masksOf,record,restore,samples} from '../website/study.mjs';
 import {position,parse,result,turns,play,text} from '../website/rules.mjs';
 import {solveFour} from '../agents/four.mjs';
-const db=solveFour();
+import {solveFive} from '../agents/five.mjs';
+const db=solveFive(solveFour());
 for(const [i,t] of samples.entries()) {
   const p=parse(t);
-  assert.equal(db.lookup(p.a,p.b),[26,0,34,10][i]);
+  assert.equal(db.lookup(p.a,p.b),[26,0,34,10,4,58][i]);
   assert.equal(t,text(setup(masksOf(p),0)));
 }
 assert.ok(setup([7,2**11-8],0));

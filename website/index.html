@@ -59,6 +59,9 @@
           <path d="M0-40V40M-40 0H40M-20-20 20 20M-20 20 20-20"/><circle r="23"/><circle r="5" fill="#966534"/>
         </g>
         <g id="coordinates"></g><g id="mills"></g>
+        <g id="hintArrow" stroke-linecap="round" stroke-linejoin="round">
+          <path stroke="#fff1ba" stroke-width="14"/><path stroke="#146d94" stroke-width="8"/>
+        </g>
       </svg>
       <div id="squares"></div>
     </div>
@@ -103,6 +106,7 @@
       <div id="list"></div>
       <div class="meta"><button id="review" disabled>Review game</button><button id="download" title="Save replay" disabled><svg aria-hidden="true"><use href="#export"/></svg>Export</button></div>
       <p id="info"></p>
+      <p id="drawCount" hidden></p>
     </details>
   </div>
   <form id="editPanel" class="panel" hidden>
@@ -119,15 +123,21 @@
     </fieldset>
     <div class="examples" id="studies">
       <button type="button" id="sampleDraw">Hold a draw</button>
-      <button type="button" id="sampleWin">Win in 25</button>
+      <button type="button" id="sampleShort">Win in 3</button>
       <button type="button" id="sampleBlock">Win in 9</button>
+      <button type="button" id="sampleWin">Win in 25</button>
       <button type="button" id="sampleFly">Win in 33</button>
+      <button type="button" id="sampleLong">Win in 57</button>
       <button type="button" id="blank">Clear</button>
     </div>
     <fieldset><legend>To move</legend><div class="picks">
       <label><input type="radio" name="mover" value="0" checked>White</label>
       <label><input type="radio" name="mover" value="1">Black</label>
     </div></fieldset>
+    <label class="setting" id="practiceMode">Players<select id="practice" name="practice">
+      <option value="local">Two players</option><option value="0">White</option>
+      <option value="1">Black</option><option value="watch">Watch AI</option>
+    </select></label>
     <p id="setupNote">Start after placement with 3 to 9 stones per side. The draw clock starts at zero. A setup may be unreachable in a normal game.</p>
     <div class="actions"><button type="button" id="cancelEdit">Cancel</button><button id="applyEdit" type="submit" class="primary">Start position</button></div>
   </form>

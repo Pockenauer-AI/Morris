@@ -93,24 +93,28 @@ export function research() {
         <tr><th scope="row">Linear</th><td>22</td><td>36</td><td>6</td></tr>
         <tr><th scope="row">A12</th><td>12</td><td>42</td><td>10</td></tr></tbody>
     </table>
-    <p>${tr('Against an opponent that always preserved the theoretical result and put pressure on draws, G12 drew 12 times and lost 4 times in 16 games. This much smaller test shows why a high score is no proof of perfect play.',
-      'Gegen einen Gegner, der das theoretische Ergebnis stets hielt und bei Remis auf Druck spielte, erreichte G12 in 16 Partien 12 Remis und verlor 4 Partien. Diese kleinere Stichprobe zeigt, warum auch ein hoher Punktestand kein perfektes Spiel beweist.')}</p>
+    <p>${tr('We tested Master from 16 new openings, once with each color. Its opponent used the full database to preserve the theoretical result and set traps in drawn positions. Master drew 27 games and lost 5. All five losses came as White.',
+      'Wir testeten Meister mit 16 neuen Eröffnungen, jeweils einmal mit jeder Farbe. Der Gegner nutzte die vollständige Datenbank, um das theoretische Ergebnis zu halten und in Remisstellungen Fallen zu stellen. Meister spielte 27-mal remis und verlor 5 Partien, alle mit Weiß.')}</p>
     <h2>${tr('Endgames with a proof','Endspiele mit Beweis')}</h2>
-    <p>${tr('When both players have three or four stones left and no reserves, a move stays in this group or ends the game. That makes it possible to work backwards from every win and blockade. One independent check examined all ',
-      'Haben beide Seiten nur noch drei oder vier Steine und keinen Vorrat mehr, bleibt jeder Zug in dieser Gruppe oder beendet die Partie. So lässt sich von allen Gewinnen und Blockaden aus rückwärts rechnen. Ein unabhängiges Prüfprogramm untersuchte alle ')}${num(79955761)}${tr(' legal turns in ',' legalen Züge in ')}${num(4916019)}${tr(' symmetry classes. It checked that winning moves make progress even against perfect defense and that a draw always leaves a safe move.',
-      ' Symmetrieklassen. Es prüfte, dass Gewinnzüge selbst gegen beste Verteidigung vorankommen und in jeder Remisstellung ein sicherer Zug möglich ist.')}</p>
-    <p>${tr('Master rebuilds that solution on demand, without downloading a table. This extra check left the recorded tournament moves unchanged. The proof excludes the quiet clock and repetitions. In a match these can end the game earlier, so the player sometimes falls back to search.',
-      'Meister berechnet diese Lösung bei Bedarf selbst, ohne eine Tabelle herunterzuladen. Die zusätzliche Prüfung änderte keinen der aufgezeichneten Turnierzüge. Der Beweis gilt ohne Zuglimit und Wiederholungen. In einer Partie kann dadurch früher ein Remis entstehen. Dann greift die KI teils auf die normale Suche zurück.')}</p>
-    <p>${tr('The extra 3,933 bytes matter in rare positions. In all 304 distinct three-against-four puzzles where winning takes 33 turns, search alone missed 231 wins. The endgame check recovered all 231. Try the last puzzle below to see one of them.',
-      'In seltenen Stellungen machen die zusätzlichen 3.933 Byte den Unterschied. Bei drei gegen vier gibt es 304 Grundstellungen, in denen der Gewinn 33 Züge dauert. Die Suche allein übersah 231 davon. Die Endspielprüfung fand alle 231 Gewinne. Das letzte Beispiel unten zeigt einen davon.')}</p>
+    <p>${tr('With no reserves and three to five stones on each side, every move stays within this group or ends the game. We worked backwards from terminal positions. A separate program checked all ',
+      'Haben beide Seiten nur noch drei bis fünf Steine und keinen Vorrat mehr, bleibt jeder Zug in dieser Gruppe oder beendet die Partie. Wir haben vom Spielende aus rückwärts gerechnet. Ein unabhängiges Programm prüfte alle ')}${num(679335526)}${tr(' legal turns in ',' legalen Züge in ')}${num(61612215)}${tr(' symmetry classes. It verified that winning moves make progress against every reply and that a draw always leaves a safe move.',
+      ' Symmetrieklassen. Es prüfte, dass Gewinnzüge gegen jede Antwort vorankommen und in jeder Remisstellung ein sicherer Zug möglich ist.')}</p>
+    <p>${tr('The longest forced win takes 57 turns. How can that work with a 50-turn draw rule? Against any defense, the winning side can force a capture or the end of the game within 43 turns. Captures reset the clock. In a fresh setup, the winning line also avoids repetitions.',
+      'Der längste erzwungene Sieg dauert 57 Züge. Wie geht das mit der 50-Züge-Regel? Gegen jede Verteidigung kann die gewinnende Seite innerhalb von 43 Zügen einen Schlag oder das Spielende erzwingen. Jeder Schlag setzt den Zähler zurück. Bei einer neu aufgebauten Stellung vermeidet der Gewinnweg auch Wiederholungen.')}</p>
+    <p>${tr('Master builds the solution when needed, without downloading a table. Hints give the exact result for the board alone. Earlier moves can still turn a win into a draw. Master checks these cases separately, with a work limit. There is no guarantee for every previous game history.',
+      'Meister berechnet die Lösung bei Bedarf selbst, ohne eine Tabelle herunterzuladen. Tipps zeigen das exakte Ergebnis für die Brettstellung allein. Frühere Züge können einen Gewinn noch in ein Remis verwandeln. Meister prüft solche Fälle mit einem begrenzten Rechenaufwand. Es gibt keine Garantie für jede Vorgeschichte.')}</p>
+    <p>${tr('In all 304 distinct three-against-four positions that take 33 turns to win, the earlier search missed 231 wins. The endgame check recovered all 231. The 33-turn puzzle below is one example.',
+      'Bei drei gegen vier gibt es 304 Grundstellungen, in denen der Gewinn 33 Züge dauert. Die frühere Suche übersah 231 davon. Die Endspielprüfung fand alle 231 Gewinne. Das Beispiel mit 33 Zügen zeigt einen davon.')}</p>
     <h2>${tr('Try an endgame','Probiere ein Endspiel')}</h2>
-    <p>${tr('White moves first. Open a position and start it to play both sides. Use Hint to see the best move. The turn count includes both players.',
-      'Weiß beginnt. Öffne eine Stellung und wähle „Losspielen“, um beide Seiten zu spielen. „Tipp“ zeigt einen optimalen Zug. Die Zugzahl umfasst beide Farben.')}</p>
+    <p>${tr('White moves first. Open a position to play both sides, take on Master or watch the solution. Use Hint for an optimal move. Each player’s turn counts separately.',
+      'Weiß beginnt. Öffne eine Stellung, um beide Seiten zu spielen, gegen Meister anzutreten oder die Lösung anzuschauen. „Tipp“ zeigt einen optimalen Zug. Jeder Zug zählt einzeln.')}</p>
     <div class="puzzles">
       ${study(1,tr('Hold the draw','Remis halten'))}
+      ${study(4,tr('Win in 3 turns','Sieg in 3 Zügen'))}
       ${study(3,tr('Win in 9 turns','Sieg in 9 Zügen'))}
       ${study(0,tr('Win in 25 turns','Sieg in 25 Zügen'))}
       ${study(2,tr('Win in 33 turns','Sieg in 33 Zügen'))}
+      ${study(5,tr('Win in 57 turns','Sieg in 57 Zügen'))}
     </div>
     <h2>${tr('Reading and sources','Quellen und Literatur')}</h2>
     <ul><li>Ralph Gasser, <a href="https://library.slmath.org/books/Book29/files/gasser.pdf">Solving Nine Men’s Morris</a>.</li>

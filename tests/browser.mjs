@@ -26,7 +26,8 @@ const headers=Object.fromEntries(readFileSync(join(base,'_headers'),'utf8').trim
 }));
 let url,server,browser;
 const metrics={commit:manifest.commit,live,requests:[],errors:[],screens:{},games:[]};
-const guard=setTimeout(()=>{console.error('Timeout');process.exit(2);},160000);
+const longPlay=live||process.argv.includes('--long-play');
+const guard=setTimeout(()=>{console.error('Timeout');process.exit(2);},longPlay?215000:160000);
 const sha=b=>createHash('sha256').update(b).digest('hex');
 try {
   if(live) {
@@ -274,10 +275,61 @@ try {
   assert.equal(await page.locator('#plot meter').last().getAttribute('value'),'15093');
   await click('#language');
   assert.match(await page.locator('#research h1').textContent(),/stark/);
+  assert.equal(await page.locator('#research .puzzles button').count(),6);
+  assert.ok((await page.locator('#research').innerText()).includes('43 Zügen'));
   await snapshot('research-de',320,705);
   await click('#research button[data-puzzle="1"]');
   await page.locator('#editPanel').waitFor();
   assert.equal(await page.locator('#whiteTotal').textContent(),'3');
+  assert.equal(await page.locator('#practice').inputValue(),'local');
+  await click('#sampleLong');
+  assert.equal(await page.locator('#whiteTotal').textContent(),'5');
+  assert.equal(await page.locator('#blackTotal').textContent(),'5');
+  await snapshot('study-de',320,705);
+  await page.locator('#practice').selectOption('0');
+  assert.equal(await page.locator('#practice option:checked').innerText(),'Weiß gegen Meister');
+  await click('#applyEdit');await click('#suggest');
+  await page.locator('#insight').waitFor();
+  assert.match(await page.locator('#insight').textContent(),/Weiß gewinnt in 57 Zügen/);
+  assert.match(await page.locator('#prompt').textContent(),/d2–d3/);
+  assert.ok(await page.locator('#hintArrow').isVisible());
+  assert.match(await page.locator('[data-point=d3]').getAttribute('aria-label'),/vorgeschlagenes Ziel/);
+  await snapshot('solution-de',390,844);
+  await click('#new');await click('#editor');
+  await page.locator('#practice').selectOption('watch');
+  await click('#sampleShort');await click('#applyEdit');await waitPly(3);
+  assert.equal(await page.locator('#moveCount').textContent(),'3');
+  if(longPlay) {
+    await click('nav a[href="#research"]');
+    await click('#research button[data-puzzle="5"]');
+    await page.locator('#practice').selectOption('watch');
+    await click('#applyEdit');
+    await page.getByText('Spielende',{exact:true}).waitFor({timeout:84000});
+    assert.equal(await page.locator('#moveCount').textContent(),'57');
+    assert.equal(await page.locator('#status').textContent(),'Weiß gewinnt');
+    await click('#historyPanel summary');
+    const saved=page.waitForEvent('download');
+    await click('#download');
+    const line=JSON.parse(readFileSync(await (await saved).path()));
+    assert.equal(line.start,'005502/3c0010/00/w');
+    const steps=replay(line.start,line.moves);
+    const {solveFive}=await import('../agents/five.mjs'),{solveFour}=await import('../agents/four.mjs');
+    const certificate=solveFive(solveFour());
+    const captures=[];
+    for(let i=0;i<57;i++) {
+      const {a,b}=steps[i];
+      assert.equal(certificate.lookup(a,b),(i%2?-1:1)*(58-i));
+      if(victim(line.moves[i])!==31)captures.push(i+1);
+    }
+    assert.equal(result(steps.at(-1)),line.result);
+    const peak=Math.max(...steps.map(p=>p.quiet));
+    assert.ok(peak<=43&&captures.length);
+    metrics.games.push({mode:'solved',plies:57,end:line.result,captures,peak});
+    await click('#historyPanel summary');
+  }
+  await click('nav a[href="#research"]');
+  await click('#research button[data-puzzle="1"]');
+  await page.locator('#editPanel').waitFor();
   await click('#sampleBlock');
   assert.equal(await page.locator('#whiteTotal').textContent(),'4');
   assert.equal(await page.locator('#blackTotal').textContent(),'4');

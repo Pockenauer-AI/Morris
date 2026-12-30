@@ -66,7 +66,8 @@ function describe(d,side,hint) {
     const color=names[d.graph<0?side^1:side],distance=Math.abs(d.graph)-1;
     insight=tr('Exact without clocks · ','Exakt ohne Remisregeln · ')+(d.graph?color+
       tr(' wins in ',' gewinnt in ')+distance+(distance===1?tr(' turn',' Zug'):tr(' turns',' Zügen')):tr('Draw','Remis'));
-    if(d.graph&&!d.score) insight+=tr(' · Clock allows a draw',' · Zuglimit ermöglicht Remis');
+    if(d.graph&&d.match===0) insight+=tr(' · Draw under match rules',' · Remis nach Spielregeln');
+    if(d.changedRank&&d.match>0)insight=tr('Forced win for ','Erzwungener Sieg für ')+color;
   } else if(d.score!=null) {
     const winner=names[d.score<0?side^1:side];
     insight=tr('Estimate · ','Schätzung · ')+(Math.abs(d.score)<24?
@@ -214,6 +215,16 @@ function draw(last) {
   $('coordinates').style.display=$('coords').checked||draft?'':'none';
   board.classList.toggle('annotated',$('coords').checked||!!draft);
   board.classList.toggle('contrast',$('contrast').checked);
+  const arrow=$('hintArrow');
+  const showArrow=tip!=null&&!placing&&!taking&&source==null&&!draft;
+  arrow.style.display=showArrow?'':'none';
+  if(showArrow) {
+    const [x,y]=xy[R.from(tip)],[u,v]=xy[R.to(tip)];
+    const angle=Math.atan2(v-y,u-x)*180/Math.PI,end=Math.hypot(u-x,v-y)-16;
+    arrow.setAttribute('transform','translate('+x+' '+y+') rotate('+angle+')');
+    const d='M43 0 H'+end+' m-14 -12 l14 12 -14 12';
+    for(const path of arrow.children)path.setAttribute('d',d);
+  }
   $('mills').replaceChildren();
   if (taking||showLast) {
     const color=taking?view:p.b;
@@ -246,7 +257,10 @@ function draw(last) {
     el.tabIndex=i===focus?0:-1;
     const description=draft?tr('edit','bearbeiten'):take?tr('capture','schlagen'):selected?tr('selected','ausgewählt'):
       allowed?(taking?tr('cancel','abbrechen'):piece==null?(placing?tr('place','setzen'):tr('move here','hierher ziehen')):tr('select','auswählen')):'';
-    el.setAttribute('aria-label',[R.points[i],piece===null?tr('empty','frei'):names[piece],description].filter(Boolean).join(', '));
+    const advice=tip==null?'':taking&&R.victim(tip)===i?tr('suggested capture','Schlagvorschlag'):
+      !taking&&i===R.from(tip)?tr('suggested stone','vorgeschlagener Stein'):
+      !taking&&i===R.to(tip)?tr('suggested destination','vorgeschlagenes Ziel'):'';
+    el.setAttribute('aria-label',[R.points[i],piece===null?tr('empty','frei'):names[piece],description,advice].filter(Boolean).join(', '));
     el.setAttribute('aria-disabled',String(!allowed));
     if(el.dataset.color!==String(piece)) {
       el.replaceChildren();
@@ -316,6 +330,9 @@ function history() {
     } else list.scrollTop=0;
   }
   $('info').textContent=levelInfo;
+  $('drawCount').hidden=!!(p.h||p.k);
+  $('drawCount').textContent=tr('Turns without a capture','Züge ohne Schlag')+' '+p.quiet+'/50 · '+
+    tr('Position seen','Stellung gesehen')+' '+R.occurrences(p)+'/3';
 }
 $('historyPanel').ontoggle=()=>{ if(reviewing())history();else $('list').scrollTop=$('list').scrollHeight; };
 function render() {
@@ -491,6 +508,12 @@ function setDraft(pos) {
   render();
 }
 function editStatus() {
+  const {level,blackLevel}=$('chooseForm').elements;
+  const ai=cap(level.value),second=blackLevel.value==='same'?ai:cap(blackLevel.value);
+  const options=$('practice').options;
+  options[1].textContent=names[0]+tr(' vs ',' gegen ')+ai;
+  options[2].textContent=names[1]+tr(' vs ',' gegen ')+ai;
+  options[3].textContent=tr('Watch · ','Zusehen · ')+ai+' / '+second;
   $('whiteTotal').textContent=R.pop(draft[0]);
   $('blackTotal').textContent=R.pop(draft[1]);
   try {
@@ -514,6 +537,8 @@ function paint(i) {
   tap(!place);render();
 }
 $('editor').onclick=()=>{
+  const form=$('chooseForm').elements;
+  $('practice').value=form.mode.value==='solo'?form.color.value:form.mode.value;
   stop();clear();$('setup').close();setDraft(p);
   window.scrollTo(0,0);$('editTitle').focus({preventScroll:true});
 };
@@ -522,6 +547,8 @@ $('sampleWin').onclick=()=>setDraft(R.parse(samples[0]));
 $('sampleDraw').onclick=()=>setDraft(R.parse(samples[1]));
 $('sampleFly').onclick=()=>setDraft(R.parse(samples[2]));
 $('sampleBlock').onclick=()=>setDraft(R.parse(samples[3]));
+$('sampleShort').onclick=()=>setDraft(R.parse(samples[4]));
+$('sampleLong').onclick=()=>setDraft(R.parse(samples[5]));
 $('cancelEdit').onclick=()=>{
   draft=null;render();schedule();$('new').focus({preventScroll:true});
 };
@@ -529,7 +556,11 @@ editForm.onchange=editStatus;
 editForm.onsubmit=e=>{
   e.preventDefault();
   const initial=setup(draft,Number(editForm.elements.mover.value));
-  saveSettings();reset(initial);window.scrollTo(0,0);
+  saveSettings();
+  const choice=$('practice').value;
+  modes.mode=choice==='0'||choice==='1'?'solo':choice;
+  if(modes.mode==='solo')modes.color=Number(choice);
+  reset(initial);window.scrollTo(0,0);
 };
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&onBoard()&&draft){$('cancelEdit').click();return;}
@@ -590,6 +621,7 @@ $('research').addEventListener('click',event=>{
   if(!action)return;
   const elements=$('chooseForm').elements;
   elements.mode.value='local';elements.color.value='0';elements.level.value='master';
+  elements.blackLevel.value='same';$('practice').value='local';
   stop();clear();setDraft(R.parse(samples[Number(action.dataset.puzzle)]));
   location.hash='play';
 });

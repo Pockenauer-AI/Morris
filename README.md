@@ -4,18 +4,29 @@ How much of a solved game fits in a small standalone player? This project studie
 
 **[Play online](https://morris-ai.pages.dev/)** · [Project status](docs/PROJECT_STATUS.md) · [Agent comparisons](docs/BEST_AGENTS.md) · [Experiment registry](docs/EXPERIMENT_REGISTRY.md) · [Deployment](docs/DEPLOYMENT.md)
 
-The [browser version](website/) uses JavaScript modules, a dedicated worker and local fonts. Its rules and all moves use complete turns, including a capture. The default profile uses threefold repetition and 50 quiet half-moves after placement. Game results can differ from [history-free graph values](docs/GAME_RULES.md). The [3-against-3 certificate](docs/research/COMPACT_THREE.md) covers a precise endgame domain.
+The [English](https://morris-ai.pages.dev/?lang=en) and [German](https://morris-ai.pages.dev/?lang=de) game runs entirely in the browser. Play the computer on six levels, share a board, or choose two computers and watch. Use the editor for post-placement positions. Export a replay before refreshing to keep a game.
+
+Master combines a 698-byte network, bounded search and independently reconstructed [exact endgames](docs/research/CLOSED_ENDINGS.md). A complete turn includes any capture. The default match profile uses threefold repetition and 50 quiet half-moves after placement. Outcomes can differ from [history-free graph values](docs/GAME_RULES.md). Full-game perfect play has not been established for the standalone player.
 
 ## Run the game locally
 
-Use Node 24, Git and an ordinary Python installation from the project directory. This static preview needs neither a database nor a publisher file. Only the preview folder is served.
+Use Node 24, Git and Python from the project directory. The preview works without either tablebase or the publisher file. On a new machine first install the pinned build dependencies in ignored project scratch. Skip this block if already installed.
+
+```powershell
+New-Item -ItemType Directory -Force build/hosting
+Copy-Item configs/hosting/package*.json build/hosting
+npm.cmd ci --prefix build/hosting --ignore-scripts --no-audit --no-fund
+```
+
+Test, build and serve only the emitted preview.
 
 ```powershell
 node tests/web_rules.mjs
 node tests/search.mjs
 node tests/study.mjs
 node scripts/site.mjs
-& "$HOME\miniconda3\python.exe" -B -m http.server 8100 --bind 127.0.0.1 --directory build/preview
+$id = (Get-Content -Raw build/site/preview.json | ConvertFrom-Json).version
+& "$HOME\miniconda3\python.exe" -B -m http.server 8100 --bind 127.0.0.1 --directory "build/site/builds/$id/preview"
 ```
 
 Open [the local preview](http://127.0.0.1:8100/). Stop the server with Ctrl+C. See the [release checks](docs/DEPLOYMENT.md) for isolated browser tests, approved inputs, the production build and rollback.
