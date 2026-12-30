@@ -1,0 +1,3 @@
+# Resolve this path from the repository root. MORRIS_DATA overrides it.
+# Absolute overrides are machine-local and belong in the environment.
+data_root = "../Morris_Data"
