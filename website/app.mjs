@@ -1,8 +1,11 @@
 import * as R from './rules.mjs';
 import {samples,masksOf,setup,record,restore} from './study.mjs';
+import {de,tr,word,localize} from './language.mjs';
+import {research} from './research.mjs';
 
 const $=id=>document.getElementById(id);
-const names=['White','Black'],tones=['light','dark'];
+localize();
+const names=[word('White'),word('Black')],tones=['light','dark'];
 const xy=R.points.map(t=>[62+(t.charCodeAt(0)-97)*96,62+(7-Number(t[1]))*96]);
 const coord=i=>xy[i].join(' ');
 const board=$('board'),squares=$('squares');
@@ -10,9 +13,9 @@ const modes={mode:'solo',color:0,level:'master'};
 let states=[R.position()],moves=[],p=states[0],source=null,pending=[],tip=null;
 let levelInfo='',paused=false,failure=false,focus=2,sideAI=false;
 let worker=null,ticket=0,timer=0,waiting=null,sound=false,audio;
-let draft=null,cursor=null,insight='';
+let draft=null,cursor=null,insight='',lastSearch=null,seed=Math.floor(Math.random()*2**31);
 const reviewing=()=>cursor!==null;
-const cap=s=>s[0].toUpperCase()+s.slice(1);
+const cap=s=>word(({beginner:'Beginner',gentle:'Easy',regular:'Normal',club:'Club',expert:'Expert',master:'Master'})[s]);
 const bot=side=>modes.mode==='watch'||(modes.mode==='solo'&&modes.color!==side);
 const watcher=()=>modes.mode==='watch';
 const onBoard=()=>!$('play').hidden&&!document.querySelector('dialog[open]');
@@ -36,7 +39,7 @@ function tap(take=false) {
 $('audio').onclick=async()=>{
   if (!sound) {
     try {audio??=new AudioContext();await audio.resume();}
-    catch { $('audio').title='Audio unavailable';return; }
+    catch { $('audio').title=tr('Audio unavailable','Kein Ton verfügbar');return; }
   }
   sound=!sound;tap();$('audio').setAttribute('aria-pressed',String(sound));
   $('audio').querySelector('use').setAttribute('href',sound?'#sound':'#mute');
@@ -51,6 +54,23 @@ function clear() { source=null;pending=[];tip=null;insight=''; }
 function interrupted() {
   stop();failure=true;
   render();
+}
+function describe(d,side,hint) {
+  const depth=tr('Depth ','Tiefe ')+d.depth;
+  const line=d.graph!=null?tr('Solved endgame','Gelöstes Endspiel'):d.casual?tr('Casual move','Freier Zug'):
+    depth+' · '+d.nodes.toLocaleString(de?'de-AT':'en')+tr(' nodes',' Knoten');
+  levelInfo=names[side]+' · '+line+' · '+Math.round(d.ms)+' ms';
+  if(!hint)return;
+  if(d.graph!=null) {
+    const color=names[d.graph<0?side^1:side],distance=Math.abs(d.graph)-1;
+    insight=tr('Exact without clocks · ','Exakt ohne Remisregeln · ')+(d.graph?color+
+      tr(' wins in ',' gewinnt in ')+distance+(distance===1?tr(' turn',' Zug'):tr(' turns',' Zügen')):tr('Draw','Remis'));
+    if(d.graph&&!d.score) insight+=tr(' · Clock allows a draw',' · Zuglimit ermöglicht Remis');
+  } else if(d.score!=null) {
+    const winner=names[d.score<0?side^1:side];
+    insight=tr('Estimate · ','Schätzung · ')+(Math.abs(d.score)<24?
+      tr('Close position','Ausgeglichen'):winner+tr(' favored',' im Vorteil'))+' · '+depth;
+  }
 }
 function request(hint=false) {
   if (!onBoard()||draft||waiting||R.result(p)||failure) return;
@@ -69,19 +89,8 @@ function request(hint=false) {
       clearTimeout(timer);
       if (data.error || !R.turns(p).includes(data.decision?.move)) return interrupted();
       const d=data.decision;
-      const by=names[p.side];
-      levelInfo=by+' · '+(d.graph!=null?'Solved endgame':'Depth '+d.depth+' · '+d.nodes.toLocaleString('en')+' nodes')+
-        ' · '+Math.round(d.ms)+' ms';
-      const winner=names[d.score<0?p.side^1:p.side];
-      if(hint) {
-        if(d.graph!=null) {
-          const color=names[d.graph<0?p.side^1:p.side],distance=Math.abs(d.graph)-1;
-          insight='Exact without clocks · '+(d.graph?color+' wins in '+distance+(distance===1?' turn':' turns'):'Draw');
-          if(d.graph&&!d.score) insight+=' · Clock allows a draw';
-        } else if(d.score!=null) {
-          insight='Estimate · '+(Math.abs(d.score)<24?'Close position':winner+' favored')+' · Depth '+d.depth;
-        }
-      }
+      lastSearch={d,side:p.side};
+      describe(d,p.side,hint);
       const finish=()=>{
         if(id!==ticket||!onBoard()) return;
         waiting=null;
@@ -91,7 +100,7 @@ function request(hint=false) {
       timer=setTimeout(finish,Math.max(0,(hint?0:watcher()?770:430)-(performance.now()-begin)));
     };
     timer=setTimeout(()=>{if(id===ticket) interrupted();},8500);
-    worker.postMessage({id,p,level:hint?'master':modes.level});
+    worker.postMessage({id,p,level:hint?'master':modes.level,seed:seed^Math.imul(moves.length+1,1442695)});
   } catch {interrupted();}
 }
 function schedule() {
@@ -234,8 +243,9 @@ function draw(last) {
     if(tip!=null && (taking?R.victim(tip):placing||source!=null?R.to(tip):R.from(tip))===i) classes.push('tip');
     el.className=classes.join(' ');
     el.tabIndex=i===focus?0:-1;
-    const description=draft?'edit':take?'capture':selected?'selected':allowed?(taking?'cancel':piece==null?(placing?'place':'move here'):'select'):'';
-    el.setAttribute('aria-label',[R.points[i],piece===null?'empty':names[piece],description].filter(Boolean).join(', '));
+    const description=draft?tr('edit','bearbeiten'):take?tr('capture','schlagen'):selected?tr('selected','ausgewählt'):
+      allowed?(taking?tr('cancel','abbrechen'):piece==null?(placing?tr('place','setzen'):tr('move here','hierher ziehen')):tr('select','auswählen')):'';
+    el.setAttribute('aria-label',[R.points[i],piece===null?tr('empty','frei'):names[piece],description].filter(Boolean).join(', '));
     el.setAttribute('aria-disabled',String(!allowed));
     if(el.dataset.color!==String(piece)) {
       el.replaceChildren();
@@ -253,9 +263,9 @@ function rack(i,end) {
   const remain=(mine?p.h:p.k)-(mine&&p.h&&pending.length?1:0);
   const stones=R.pop(mine?p.a:p.b)+(mine&&pending.length&&p.h?1:0);
   row.classList.toggle('current',mine&&!end);
-  row.querySelector('strong').textContent=watcher()?names[i]:bot(i)?'Computer':modes.mode==='solo'?'You':names[i];
-  row.querySelector('.role').textContent=bot(i)?cap(modes.level):modes.mode==='solo'?names[i]:'Player '+(i+1);
-  row.querySelector('.stock').textContent=remain?remain+' left':stones+' in play';
+  row.querySelector('strong').textContent=watcher()?names[i]:bot(i)?'Computer':modes.mode==='solo'?tr('You','Du'):names[i];
+  row.querySelector('.role').textContent=bot(i)?cap(modes.level):modes.mode==='solo'?names[i]:tr('Player ','Spieler ')+(i+1);
+  row.querySelector('.stock').textContent=remain?remain+tr(' left',' übrig'):stones+tr(' in play',' im Spiel');
   const display=remain||stones;
   const rack=row.querySelector('.rack');
   if (rack.dataset.count===String(display)) return;
@@ -273,7 +283,7 @@ function history() {
     $('moveCount').textContent=moves.length;
     list.replaceChildren();
     if(!moves.length) {
-      const empty=document.createElement('p');empty.textContent='Your first move will appear here.';list.append(empty);
+      const empty=document.createElement('p');empty.textContent=tr('Your first move will appear here.','Hier erscheint der erste Zug.');list.append(empty);
     }
     const offset=states[0].side;
     for (let j=-offset;j<moves.length;j+=2) {
@@ -284,7 +294,7 @@ function history() {
         if(n>=0 && n<moves.length) {
           const button=document.createElement('button');
           button.textContent=R.notation(moves[n]);button.dataset.ply=String(n+1);
-          button.setAttribute('aria-label','Review turn '+(n+1)+', '+names[states[n].side]+' '+button.textContent);
+          button.setAttribute('aria-label',tr('Review turn ','Zug ansehen ')+(n+1)+', '+names[states[n].side]+' '+button.textContent);
           button.onclick=()=>reviewAt(n+1);
           item.append(button);
         }
@@ -313,40 +323,46 @@ function render() {
   sideAI=bot(p.side);
   const end=R.result(p),taking=!!pending.length;
   const phase=R.phase(p);
-  let title=names[p.side]+' to play';
-  let prompt=p.h?'Place a stone on an open point.':source===null?'Select one of your stones to move.':
-    phase==='Fly'?'Fly to any empty point.':'Select a connected empty point.';
+  let title=names[p.side]+tr(' to play',' am Zug');
+  let prompt=p.h?tr('Place a stone on an open point.','Setze einen Stein auf einen freien Punkt.'):
+    source===null?tr('Select one of your stones to move.','Wähle einen deiner Steine aus.'):
+    phase==='Fly'?tr('Fly to any empty point.','Springe auf einen freien Punkt.'):
+    tr('Select a connected empty point.','Wähle einen freien Nachbarpunkt.');
   if(taking) {
-    title='Mill formed';
-    prompt='Remove one highlighted opposing stone.';
+    title=tr('Mill formed','Mühle!');
+    prompt=tr('Remove one highlighted opposing stone.','Entferne einen markierten gegnerischen Stein.');
   } else if (end) {
-    title=end<=2?names[p.side^1]+' wins':'Draw';
-    prompt=['','The opponent has fewer than three stones.','The opponent has no legal move.',
-      'The same position occurred three times.','50 turns without a capture.'][end];
+    title=end<=2?names[p.side^1]+tr(' wins',' gewinnt'):tr('Draw','Remis');
+    prompt=tr(['','The opponent has fewer than three stones.','The opponent has no legal move.',
+      'The same position occurred three times.','50 turns without a capture.'],
+      ['','Die Gegenseite hat weniger als drei Steine.','Die Gegenseite kann nicht mehr ziehen.',
+      'Dieselbe Stellung kam dreimal vor.','50 Züge ohne geschlagenen Stein.'])[end];
   } else if (failure) {
-    title='Search stopped';prompt='Select Retry to restart the computer player.';
-  } else if (waiting==='hint') prompt='Looking for a suggestion…';
-  else if (tip!=null) prompt='Suggested move · '+R.notation(tip);
-  else if (reviewing()) prompt=cursor?names[states[cursor-1].side]+' played '+R.notation(moves[cursor-1]):'Starting position';
-  else if (paused&&watcher()) prompt='Paused. Resume to continue the game.';
-  else if (sideAI) prompt=cap(modes.level)+' is thinking…';
+    title=tr('Search stopped','Suche beendet');prompt=tr('Select Retry to restart the computer player.','Starte die Suche mit „Erneut“.');
+  } else if (waiting==='hint') prompt=tr('Looking for a suggestion…','Suche einen guten Zug …');
+  else if (tip!=null) prompt=tr('Suggested move · ','Vorschlag · ')+R.notation(tip);
+  else if (reviewing()) prompt=cursor?names[states[cursor-1].side]+tr(' played ',' spielte ')+R.notation(moves[cursor-1]):tr('Starting position','Ausgangsstellung');
+  else if (paused&&watcher()) prompt=tr('Paused. Resume to continue the game.','Pause. Mit „Weiter“ geht die Partie weiter.');
+  else if (sideAI) prompt=cap(modes.level)+tr(' is thinking…',' denkt nach …');
   $('status').textContent=title;
   $('prompt').textContent=prompt;
   $('insight').textContent=insight;
   $('insight').hidden=!insight||tip==null;
-  $('phase').textContent=reviewing()?'Review '+cursor+' / '+moves.length:end?'Game over':taking?'Capture':{Place:'Placement',Slide:'Movement',Fly:'Flying'}[phase];
+  $('phase').textContent=reviewing()?tr('Review ','Zug ')+cursor+' / '+moves.length:end?tr('Game over','Spielende'):
+    taking?tr('Capture','Schlagen'):{Place:tr('Placement','Setzen'),Slide:tr('Movement','Ziehen'),Fly:tr('Flying','Springen')}[phase];
   $('phase').classList.toggle('capture',taking);
-  $('turn').textContent=reviewing()?'':'Turn '+(moves.length+(end?0:1));
+  $('turn').textContent=reviewing()?'':tr('Turn ','Zug ')+(moves.length+(end?0:1));
   $('regularActions').hidden=reviewing();
   $('reviewBar').hidden=!reviewing();
   $('reviewPrev').disabled=cursor===0;
   $('reviewNext').disabled=cursor===moves.length;
   $('resumeHere').disabled=!!end;
-  $('reviewHint').textContent=failure?'Retry':tip!=null?'Hide':'Hint';
+  const hintLabel=failure?tr('Retry','Erneut'):tip!=null?tr('Hide','Ausblenden'):word('Hint');
+  $('reviewHint').textContent=hintLabel;
   $('reviewHint').disabled=!!end||!!waiting;
   $('back').disabled=!(taking||source!=null||moves.length>(modes.mode==='solo'&&bot(states[0].side)?1:0));
   $('suggest').disabled=!!end||(!failure&&!watcher()&&(!!waiting||sideAI||taking));
-  $('suggest').querySelector('span').textContent=failure?'Retry':watcher()?(paused?'Resume':'Pause'):tip!=null?'Hide':'Hint';
+  $('suggest').querySelector('span').textContent=!failure&&watcher()?(paused?tr('Resume','Weiter'):'Pause'):hintLabel;
   $('reset').disabled=!moves.length&&!taking&&!waiting;
   draw(reviewing()?moves[cursor-1]:moves.at(-1));
   rack(0,end);rack(1,end);history();
@@ -369,6 +385,7 @@ $('back').onclick=()=>{
 };
 function reset(root=states[0]) {
   stop();clear();levelInfo='';paused=false;failure=false;
+  seed=Math.floor(Math.random()*2**31);
   draft=null;cursor=null;p=root;states=[p];moves=[];render();schedule();
 }
 function dialog(id) {
@@ -388,9 +405,12 @@ function setupChange() {
   $('difficulty').hidden=elements.mode.value==='local';
   $('colors').hidden=elements.mode.value!=='solo';
   $('explain').textContent=({
-    gentle:'Looks one move ahead. Good for learning the rules.',
-    club:'Plans several moves ahead with a short search.',
-    master:'The deepest search. Best for experienced players.'
+    beginner:tr('Mostly plays at random. Try making your first mill.','Spielt meist zufällig. Probiere deine erste Mühle.'),
+    gentle:tr('Often overlooks threats and sometimes takes an open mill.','Übersieht oft Gefahren und nutzt gelegentlich eine offene Mühle.'),
+    regular:tr('Checks each move, without planning your reply.','Bewertet jeden Zug, ohne deine Antwort einzuplanen.'),
+    club:tr('Plans a short sequence and looks for tactics.','Plant kurze Zugfolgen und erkennt taktische Chancen.'),
+    expert:tr('Looks deeper for threats and counterplay.','Sucht tiefer nach Drohungen und Gegenangriffen.'),
+    master:tr('The deepest search. Best for experienced players.','Die tiefste Suche. Für erfahrene Spieler.')
   })[elements.level.value];
 }
 $('new').onclick=()=>{
@@ -453,7 +473,8 @@ $('upload').onchange=async()=>{
     reviewAt(0);
   } catch {
     $('fileError').hidden=false;
-    $('fileError').textContent='That file is not a valid Morris replay. Your current game is unchanged.';
+    $('fileError').textContent=tr('That file is not a valid Morris replay. Your current game is unchanged.',
+      'Die Datei enthält keine gültige Mühlepartie. Dein Spiel bleibt unverändert.');
   }
 };
 
@@ -470,9 +491,9 @@ function editStatus() {
   try {
     const q=setup(draft,Number(editForm.elements.mover.value));
     $('applyEdit').disabled=false;
-    $('editMessage').textContent=names[q.side]+(R.pop(q.a)===3?' can fly.':' moves along the lines.');
+    $('editMessage').textContent=names[q.side]+(R.pop(q.a)===3?tr(' can fly.',' darf springen.'):tr(' moves along the lines.',' zieht entlang der Linien.'));
   } catch(e) {
-    $('editMessage').textContent=e.message;
+    $('editMessage').textContent=tr(e.message,e.message.startsWith('Place')?'Setze 3 bis 9 Steine pro Farbe.':'Die Seite am Zug braucht einen legalen Zug.');
     $('applyEdit').disabled=true;
   }
 }
@@ -480,7 +501,7 @@ function paint(i) {
   const mask=1<<i,choice=Number(editForm.elements.brush.value);
   const place=choice!==2 && !(draft[choice]&mask);
   if(place&&R.pop(draft[choice])>=9) {
-    $('editMessage').textContent=names[choice]+' already has nine stones.';
+    $('editMessage').textContent=names[choice]+tr(' already has nine stones.',' hat bereits neun Steine.');
     return;
   }
   draft[0]&=~mask;draft[1]&=~mask;
@@ -509,6 +530,21 @@ document.addEventListener('keydown',e=>{
     clear();render();
   }
 });
+function heading() {
+  const section=location.hash.slice(1);
+  const titles={play:word('Play'),research:word('Research'),rules:word('How to play'),about:word('Credits & privacy')};
+  document.title=word('Nine Men’s Morris')+' · '+(Object.hasOwn(titles,section)?titles[section]:titles.play);
+}
+function setLanguage(german) {
+  localize(german,true);heading();
+  research();
+  names[0]=word('White');names[1]=word('Black');
+  $('list').removeAttribute('data-count');
+  if(levelInfo&&lastSearch)describe(lastSearch.d,lastSearch.side,tip!=null);
+  setupChange();render();
+}
+$('language').onclick=()=>setLanguage(!de);
+$('locale').onchange=e=>setLanguage(e.currentTarget.value==='de');
 function route() {
   const id=['rules','research','about'].includes(location.hash.slice(1))?location.hash.slice(1):'play';
   stop();
@@ -517,7 +553,7 @@ function route() {
     if(a.hash==='#'+id) a.setAttribute('aria-current','page');
     else a.removeAttribute('aria-current');
   }
-  document.title='Nine Men’s Morris · '+({play:'Play',research:'Research',rules:'How to play',about:'Credits & privacy'})[id];
+  heading();
   window.scrollTo(0,0);
   render();schedule();
 }
@@ -542,4 +578,12 @@ for (const box of document.querySelectorAll('[data-diagram]')) {
   const trail=origin===-1?'':'<path d="M'+coord(origin)+'L'+coord(target)+'" stroke="#187563" stroke-width="12" stroke-dasharray="16 14"/>';
   box.innerHTML='<svg aria-hidden="true" viewBox="0 0 700 700"><rect width="700" height="700" rx="32" fill="#efd29e"/><use href="#network" stroke="#785a34" stroke-width="8" fill="none"/>'+trail+glyphs+highlight+'</svg>';
 }
-route();
+$('research').addEventListener('click',event=>{
+  const action=event.target.closest('button[data-puzzle]');
+  if(!action)return;
+  const elements=$('chooseForm').elements;
+  elements.mode.value='local';elements.color.value='0';elements.level.value='master';
+  stop();clear();setDraft(R.parse(samples[Number(action.dataset.puzzle)]));
+  location.hash='play';
+});
+research();route();

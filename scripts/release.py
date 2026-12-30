@@ -10,7 +10,7 @@ import time
 
 ROOT=Path(__file__).resolve().parents[1]
 BUILD=ROOT/"build"
-SITE=BUILD/"public"
+SITE=BUILD/"site"/"public"
 PROJECT="morris-ai"
 URL=f"https://{PROJECT}.pages.dev/"
 REPO="Pockenauer-AI/Morris"
@@ -37,7 +37,9 @@ def require(ok,why):
 
 def inputs():
     files=sorted(p for p in (ROOT/"website").rglob("*") if p.is_file() and p.name!=".gitkeep")
-    files+=[ROOT/"docs/EGWY7_LICENSE.txt",ROOT/"scripts/site.mjs"]
+    files+=[ROOT/n for n in ("docs/EGWY7_LICENSE.txt","scripts/site.mjs","scripts/bundle.mjs",
+        "configs/contenders.json","configs/release-model.json","agents/three.mjs",
+        "agents/practical.mjs","agents/compact.mjs")]
     if any(p.is_symlink() for p in files):
         raise RuntimeError("Do not follow symlinks in release sources")
     return "".join(f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.relative_to(ROOT).as_posix()}\n" for p in files)
@@ -55,7 +57,7 @@ def check_workspace():
 
 
 def check_bundle(commit):
-    m=json.loads((BUILD/"public.json").read_text())
+    m=json.loads(SITE.with_suffix(".json").read_text())
     require(m["public"] and m["commit"]==commit,"Wrong production identity")
     files={p.relative_to(SITE).as_posix():p for p in SITE.rglob("*") if p.is_file()}
     require(m["files"].keys()==files.keys(),"Unexpected public files")
@@ -64,11 +66,23 @@ def check_bundle(commit):
     return m
 
 
+def browsers(where):
+    results={}
+    for engine in ("chrome","firefox"):
+        if engine=="firefox" and not (BUILD/"browsers/firefox-1589/firefox/firefox.exe").is_file():
+            print("Isolated Firefox unavailable, skipping",flush=True)
+            continue
+        run("node","tests/browser.mjs",where,*(["--firefox"] if engine=="firefox" else []),timeout=190)
+        name=("firefox-" if engine=="firefox" else "")+("live" if where==URL else where)
+        results[engine]=json.loads((BUILD/(name+"-browser.json")).read_text())
+    return results
+
+
 def tests(public):
-    for name in ("web_rules","metrics","search","study","practical"):
+    for name in ("web_rules","metrics","search","study","practical","pack"):
         run("node",f"tests/{name}.mjs")
     run("node","scripts/site.mjs",*(["--public"] if public else []))
-    run("node","tests/browser.mjs","public" if public else "preview",timeout=190)
+    browsers("public" if public else "preview")
 
 
 def ship():
@@ -115,8 +129,7 @@ def verify(commit,version):
         time.sleep(4)
     else:
         raise RuntimeError("Confirm production propagation before reporting success")
-    run("node","tests/browser.mjs",URL,timeout=190)
-    receipt={"manifest":m,"browser":json.loads((BUILD/"live-browser.json").read_text()),
+    receipt={"manifest":m,"browsers":browsers(URL),
              "deployment":dep["Deployment"],
              "project":PROJECT,"url":URL,"wrangler":version}
     (BUILD/f"deployed-{commit[:12]}.json").write_text(json.dumps(receipt,indent=2),"utf8")
@@ -135,7 +148,7 @@ if __name__=="__main__":
     elif a.ship:
         ship()
     elif a.verify:
-        verify(json.loads((BUILD/"public.json").read_text())["commit"],
+        verify(json.loads(SITE.with_suffix(".json").read_text())["commit"],
                json.loads((WRANGLER.parents[1]/"package.json").read_text())["version"])
     else:
         tests(False)

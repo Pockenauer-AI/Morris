@@ -5,12 +5,14 @@ import {readFileSync,writeFileSync,existsSync} from 'node:fs';
 import {resolve,join,extname} from 'node:path';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
-import {chromium} from '../build/weblab/node_modules/playwright-core/index.mjs';
+import {chromium,firefox} from '../build/weblab/node_modules/playwright-core/index.mjs';
+const gecko=process.argv.includes('--firefox');
+const family=gecko?'firefox-':'';
 import {position,play,turns,result,points,from,to,victim,replay,text} from '../website/rules.mjs';
 const arg=process.argv[2]||'preview',live=arg.startsWith('https://');
 const quick=process.argv.includes('--quick');
 const snap=process.argv.includes('--snap');
-const base=resolve('build',live?'public':arg);
+const base=resolve('build/site',live?'public':arg);
 const manifest=JSON.parse(readFileSync(base+'.json'));
 const pages=['/','/index.html'];
 const mime={'.html':'text/html; charset=utf-8','.css':'text/css','.mjs':'text/javascript',
@@ -28,7 +30,8 @@ try {
     url=new URL(arg).href;
   } else {
     server=http.createServer((req,res)=>{
-      const file=pages.includes(req.url)?'index.html':req.url.slice(1);
+      const path=req.url.split('?')[0];
+      const file=pages.includes(path)?'index.html':path.slice(1);
       if(!Object.hasOwn(manifest.files,file)||file==='_headers') {res.writeHead(404);res.end();return;}
       res.writeHead(200,{...headers,'Content-Type':mime[extname(file)]});
       res.end(readFileSync(join(base,file)));
@@ -38,9 +41,13 @@ try {
   }
   const opts={headless:true,channel:'chrome',timeout:15000};
   if(process.env.MORRIS_CHROME) {delete opts.channel;opts.executablePath=process.env.MORRIS_CHROME;}
-  browser=await chromium.launch(opts);
+  if(gecko) {
+    delete opts.channel;
+    opts.executablePath=resolve('build/browsers/firefox-1589/firefox/firefox.exe');
+  }
+  browser=await (gecko?firefox:chromium).launch(opts);
   metrics.browser=browser.version();
-  const context=await browser.newContext({viewport:{width:1440,height:920},acceptDownloads:true});
+  const context=await browser.newContext({viewport:{width:1440,height:920},acceptDownloads:true,locale:'en-US'});
   const page=await context.newPage();
   page.setDefaultTimeout(5000);
   page.on('pageerror',e=>metrics.errors.push(e.message));
@@ -78,12 +85,32 @@ try {
       assert.ok(w>layout.board*.08 && w<layout.board*.12 && Math.abs(w-h)<1,
         'Rendered stone size '+[id,w,h,layout.board]);
     }
-    await page.screenshot({path:'build/'+id+'.png',fullPage:true,animations:'disabled'});
+    await page.screenshot({path:'build/'+family+id+'.png',fullPage:true,animations:'disabled'});
   }
   await snapshot('desktop',1440,920);
   await snapshot('phone',390,844);
   await snapshot('small',320,705);
   await snapshot('tablet',820,1080);
+  await click('#language');
+  assert.equal(await page.locator('html').getAttribute('lang'),'de');
+  assert.equal(await page.locator('#status').textContent(),'Weiß am Zug');
+  assert.equal(await page.locator('#new').innerText(),'Neues Spiel');
+  await snapshot('start-de',320,705);
+  await click('#new');
+  assert.equal(await page.locator('input[name=level]').count(),6);
+  assert.equal(await page.locator('#setupTitle').textContent(),'Neues Spiel');
+  assert.ok(await page.locator('#setup').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+  await snapshot('setup-de',390,844);
+  await page.keyboard.press('Escape');
+  await click('nav a[href="#rules"]');await page.locator('#rules').waitFor();
+  assert.equal(await page.locator('#rules h1:visible').textContent(),'So geht Mühle');
+  await click('footer a[href="#about"]');await page.locator('#about').waitFor();
+  assert.equal(await page.locator('#about h1:visible').textContent(),'Impressum & Datenschutz');
+  if(manifest.public)assert.ok((await page.locator('#owner').innerText()).includes('W\u00f6rgl, Österreich'));
+  await click('nav a[href="#play"]');await click('#prefs');
+  await page.locator('#locale').selectOption('en');
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('html').getAttribute('lang'),'en');
   await page.setViewportSize({width:1280,height:800});
   async function setup(mode,level='gentle',color='0') {
     await click('#new');
@@ -104,6 +131,10 @@ try {
   await page.locator('#phase.capture').waitFor();
   assert.equal(await page.locator('.take').count(),2);
   await snapshot('capture',1280,800);
+  await click('#language');
+  assert.equal(await page.locator('#status').textContent(),'Mühle!');
+  assert.equal(await page.locator('.take').count(),2);
+  await click('#language');
   await page.keyboard.press('Escape');
   await waitPly(4);
   await point(3);await point(9);await waitPly(5);
@@ -127,6 +158,11 @@ try {
   await click('#suggest');
   await setup('solo','club','1');await waitPly(1);
   assert.equal(await page.locator('#back').isDisabled(),true);
+  for(const [id,title] of [['beginner','Beginner'],['regular','Normal'],['expert','Expert']]) {
+    await setup('solo',id,'1');await waitPly(1);
+    assert.equal(await page.locator('#white .role').textContent(),title);
+    await waitPly(1);
+  }
   await setup('watch','gentle');await waitPly(2);await click('#suggest');
   await page.waitForTimeout(950);await waitPly(2);
   await click('#suggest');await waitPly(3);
@@ -182,7 +218,13 @@ try {
   assert.equal(await page.locator('#phase').textContent(),'Flying');
   await click('#suggest');await page.locator('#insight').waitFor();
   await snapshot('flying-hint',390,844);
-  if(manifest.files['three.mjs'])assert.match(await page.locator('#insight').textContent(),/White wins in 25 turns/);
+  assert.match(await page.locator('#insight').textContent(),/White wins in 25 turns/);
+  await click('#language');
+  assert.equal(await page.locator('#phase').textContent(),'Springen');
+  assert.match(await page.locator('#prompt').textContent(),/^Vorschlag/);
+  assert.match(await page.locator('#insight').textContent(),/Weiß gewinnt in 25 Zügen/);
+  await snapshot('hint-de',320,705);
+  await click('#language');
   await click('#suggest');
   await click('#new');await click('#editor');await click('#sampleDraw');
   await click('label:has(input[name=mover][value="1"])');
@@ -196,8 +238,19 @@ try {
   await snapshot('guide',390,844);
   await click('nav a[href="#research"]');await page.locator('#research').waitFor();
   await snapshot('research',1100,900);
+  assert.match(await page.locator('#research h1').textContent(),/strong/);
+  await click('#language');
+  assert.match(await page.locator('#research h1').textContent(),/stark/);
+  await snapshot('research-de',320,705);
+  await click('#research button[data-puzzle="1"]');
+  await page.locator('#editPanel').waitFor();
+  assert.equal(await page.locator('#whiteTotal').textContent(),'3');
+  await click('#cancelEdit');await click('#language');
   await click('footer a[href="#about"]');await page.locator('#owner').waitFor();
-  if(manifest.public) assert.equal(await page.locator('#owner a[href^="mailto:"]').count(),1);
+  if(manifest.public) {
+    assert.equal(await page.locator('#owner a[href^="mailto:"]').count(),1);
+    assert.ok((await page.locator('#owner').innerText()).includes('W\u00f6rgl, Austria'));
+  }
   await click('nav a[href="#play"]');
   if(!quick) {
     await page.setViewportSize({width:390,height:844});
@@ -236,7 +289,7 @@ try {
   await context.close();
 } finally {
   if(metrics.errors.length) console.log(metrics.errors.slice(0,4));
-  writeFileSync('build/'+(live?'live':arg)+'-browser.json',JSON.stringify(metrics,null,2));
+  writeFileSync('build/'+family+(live?'live':arg)+'-browser.json',JSON.stringify(metrics,null,2));
   await browser?.close();
   server?.closeAllConnections();
   server?.close();

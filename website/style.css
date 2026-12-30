@@ -26,6 +26,12 @@ button:not(:disabled):active,.primary:active{transform:translateY(1px)}
 .primary.inline{width:auto;padding-inline:24px;gap:20px;margin-top:28px}
 .icon{padding:0;min-height:40px;width:40px;background:transparent;border-color:transparent;border-radius:50%}
 .icon svg{width:22px;height:22px}
+#language{font-size:.84rem;font-weight:700;letter-spacing:.04em}
+#locale{border:1px solid var(--rule);padding:8px 14px;border-radius:10px;background:var(--ivory);color:var(--ink)}
+#difficulty .picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#difficulty label{min-height:43px}
+html[lang=de] .reading h1{font-size:clamp(2rem,3.55vw,3rem)}
+html[lang=de] .reading #prompt{min-height:1.55em}
 .wrap{width:min(calc(100% - 88px),var(--wrap));margin-inline:auto}
 .icons{position:absolute}
 header{border-bottom:1px solid var(--rule);background:#faf9f2cf}
@@ -173,6 +179,16 @@ footer a{color:inherit}
 .paper p+p{margin-top:1em}
 .paper ul{padding-left:20px}
 .paper li{padding-left:5px;margin-bottom:12px}
+.paper table{width:100%;margin:24px 0;border-spacing:0;font-variant-numeric:tabular-nums;font-size:clamp(.79rem,2vw,1rem)}
+.paper caption{text-align:left;font-weight:650;margin-bottom:10px}
+.paper table th,.paper table td{text-align:right;border-bottom:1px solid var(--rule);padding:11px 6px}
+.paper table th:first-child{text-align:left;font-weight:580}
+.paper table thead th{color:var(--muted);font-size:.92em;font-weight:600}
+.paper tbody tr:last-child{background:#e2edde;color:var(--pine)}
+.paper tbody tr:last-child td{font-weight:680}
+.paper .examples{justify-content:start;flex-wrap:wrap;margin:20px 0}
+.paper .examples button{flex:none;padding:10px 15px;border-color:#cddacf;background:#fdfbf4}
+.paper{overflow-wrap:break-word}
 .bars{margin:24px 0;background:var(--ivory);border:1px solid var(--rule);padding:22px;border-radius:16px}
 .bars figcaption{font-weight:680;margin-bottom:16px}
 .bars div{display:grid;align-items:center;grid-template-columns:8em 1fr 2.2em;gap:12px;margin:9px 0;font-size:clamp(.8rem,2vw,1rem)}
@@ -225,6 +241,7 @@ legend{font-size:.92rem;font-weight:650;margin-bottom:10px}
   .person{padding:13px 15px 15px}.personName{gap:7px}.rack{gap:8px}.stock,.role{font-size:.8rem}
 }
 @media(max-width:880px){
+  html[lang=de] .reading h1{font-size:2rem}
   #brushes{margin-top:25px}
   #editPanel .reading{margin-bottom:12px}
   #editMessage{margin:5px 0 0}
@@ -262,6 +279,14 @@ legend{font-size:.92rem;font-weight:650;margin-bottom:10px}
   dialog{padding:22px 18px}.picks label{font-size:.83rem;padding:5px}
 }
 @media(max-width:545px){
+  html[lang=de] .reading h1{font-size:clamp(1.37rem,6.3vw,2rem)}
+  #play:has(#reviewBar:not([hidden])) .reading h1{font-size:clamp(1.25rem,5.6vw,1.7rem)}
+  #play:has(#reviewBar:not([hidden])) #turn{display:none}
+  #play:has(#reviewBar:not([hidden])) #phase{padding-inline:7px;font-size:.69rem}
+  html[lang=de] .actions button{font-size:.81rem;gap:4px}
+  html[lang=de] .actions svg{width:16px}
+  html[lang=de] .top nav a{font-size:.87rem}
+  html[lang=de] footer{flex-wrap:wrap;gap:8px}
   .reading h1{font-size:clamp(1.55rem,6.8vw,2rem)}
   .reading{margin-bottom:13px}.subline{top:1px}
   #prompt{font-size:.91rem}
@@ -284,6 +309,16 @@ legend{font-size:.92rem;font-weight:650;margin-bottom:10px}
   .tools{gap:0}.person{padding:9px}.subline{gap:4px}
   .personName .stone{width:14px}.subline #turn{display:none}
   .personName strong{font-size:.86rem}
+}
+@media(max-width:365px){
+  .brand{font-size:18px;gap:5px}.brand img{width:27px;height:27px}
+  .tools .icon{width:32px}
+  .tools svg{width:19px;height:19px}
+  html[lang=de] .actions button{font-size:.77rem}
+  html[lang=de] #brushes .picks label{gap:3px}
+  html[lang=de] #brushes .picks label .stone{width:11px}
+  .personName{column-gap:4px}
+  .role,.stock{white-space:nowrap;font-size:.715rem}
 }
 @media(prefers-reduced-motion:reduce){
   *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
