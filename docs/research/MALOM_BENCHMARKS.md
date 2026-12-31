@@ -1,6 +1,8 @@
 # M2B reader economics
 
-30 December 2026 · [final runs](m2b/benchmarks.json) · [eight-handle pilot](m2b/benchmarks_8handles.json) · [native workload](../../benchmarks/malom.cpp) · [driver](../../scripts/malom_measure.py)
+> The M2B report, live fixtures and individual verification records are local only. See the [publication review](../LICENSING.md) for the scope of the public evidence.
+
+30 December 2026 · [Native workload](../../benchmarks/malom.cpp) · [Driver](../../scripts/malom_measure.py)
 
 Ryzen 7 8845HS, NVMe system drive, Windows x64, MSVC 19.51 Release /O2, single thread. Some closed sectors use transparent XPRESS16K. No GPU. Seed 226201 reproduces the [M2A generator](../../benchmarks/teacher.cpp) for 8,192 randomized orientations from 12 movement and placement sectors, plus randomized 9–9. These are inverse-slot workloads including aliases. Repeats use the same positions. Windows caching, power and other activity were uncontrolled. First pass means fresh reader, not cold storage.
 

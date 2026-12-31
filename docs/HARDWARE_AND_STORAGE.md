@@ -1,5 +1,7 @@
 # Windows feasibility audit
 
+> The M2B report, live fixtures and individual verification records are local only. See the [publication review](LICENSING.md) for the scope of the public evidence.
+
 **Local readings, 2026-12-29, Vienna time.** GiB and MiB are binary. Figures can change during the day. No stress test, tool installation, process shutdown or cleanup was performed. A later owner-shell check at 15:51:58 showed 1.21 GiB available RAM and 146.31 GiB free on C. Python resolved in that shell. Retain the lower free-space reading for planning.
 
 ## Inventory
@@ -60,7 +62,7 @@ The original observations above describe M0. The M2A commission required a **50 
 
 ## M2B actual use · 30 December 2026
 
-Rechecked AMD Ryzen 7 8845HS, RTX 3050 6 GB Laptop GPU (6,144 MiB), Windows-accessible physical memory 15,676 MiB on the 16 GiB laptop. Initial available memory 1,113 MiB and SSD free **139.85 GiB**, below the M2A snapshot. No GPU work. Acquisition and validation used local CPU and the existing NVMe. [Receipts](research/m2b/provenance.json) give timed snapshots. Free RAM fluctuated enough to interrupt a torrent recheck. The final client used ordinary bounded reads, a 128-block checking queue and pauses at 320 MiB available.
+Rechecked AMD Ryzen 7 8845HS, RTX 3050 6 GB Laptop GPU (6,144 MiB), Windows-accessible physical memory 15,676 MiB on the 16 GiB laptop. Initial available memory 1,113 MiB and SSD free **139.85 GiB**, below the M2A snapshot. No GPU work. Acquisition and validation used local CPU and the existing NVMe. Receipts give timed snapshots. Free RAM fluctuated enough to interrupt a torrent recheck. The final client used ordinary bounded reads, a 128-block checking queue and pauses at 320 MiB available.
 
 | Artifact | Logical bytes | Storage |
 |---|---:|---|
@@ -68,7 +70,7 @@ Rechecked AMD Ryzen 7 8845HS, RTX 3050 6 GB Laptop GPU (6,144 MiB), Windows-acce
 | Standard transfer | 12,461,253,028 | Archive and three small support files retained |
 | Standard data and adjusted key | 83,582,106,793 | 67,444,410,913 allocated bytes reported by Windows, including 20 compressed sectors |
 
-Archive inventory [lists](research/m2b/archive.json) the exact 508 members. The data-only installation is 77.84 GiB logical and about 62.81 GiB allocated. A plain full install from scratch with archive, 50 GiB floor and 3 GiB cushion needs about 142.45 GiB free before acquisition. The archive had no extra overflow payload. Only sector files and the key were extracted. The decoder uses one thread, up to 64 MiB dictionary in the observed LZMA2 blocks, no second installation and small streaming buffers. No uncompressed staging tree.
+Archive inventory lists the exact 508 members. The data-only installation is 77.84 GiB logical and about 62.81 GiB allocated. A plain full install from scratch with archive, 50 GiB floor and 3 GiB cushion needs about 142.45 GiB free before acquisition. The archive had no extra overflow payload. Only sector files and the key were extracted. The decoder uses one thread, up to 64 MiB dictionary in the observed LZMA2 blocks, no second installation and small streaming buffers. No uncompressed staging tree.
 
 **Incident and resolution.** The compressed directory initially saved allocated bytes but free space fell approximately by logical size plus allocated size. The guard stopped the child as free space approached 52 GiB. Lowest observed subsequent reading was 54,667,767,808 bytes (50.91 GiB). Sampling cannot certify every instantaneous free-space value. Only the incomplete, preallocated `std_7_9_0_0.sec2`, CRC `22A89D12` versus expected `CBA1B679`, was truncated after checking its zero tail and archive receipt. No completed sector or unrelated file was removed. A volume diagnostic returned Windows access denied. A [similar Windows observation](https://superuser.com/questions/1330063/extracting-or-copying-files-to-a-compressed-ntfs-folder-makes-windows-report-t) suggested a per-file experiment. Removing inherited compression returned space. A closed-file NTFS recompression looked successful until rereading the data again consumed extra free space. Another preflight prevented further extraction.
 

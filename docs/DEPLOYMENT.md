@@ -1,12 +1,22 @@
 # Deployment
 
-Cloudflare Pages Free static hosting at [morris-ai.pages.dev](https://morris-ai.pages.dev/). HTTPS, project `morris-ai`, production branch `main` on [private GitHub](https://github.com/Pockenauer-AI/Morris). Never serve the repository root. The [Free limits](https://developers.cloudflare.com/pages/platform/limits/) include 500 builds/month, 20,000 files and a 25 MiB maximum per asset. [Git integration](https://developers.cloudflare.com/pages/get-started/git-integration/) supports private repositories. Wrangler 4.177.0 confirmed Pages access on 30 December 2026. Verify owner disclosures and the final output before publication. Keep credentials outside Git, logs and client assets.
+Cloudflare Pages Free static hosting at [morris-ai.pages.dev](https://morris-ai.pages.dev/). HTTPS, project `morris-ai`, production branch `main` on [public GitHub](https://github.com/Pockenauer-AI/Morris). Never serve the repository root. The [Free limits](https://developers.cloudflare.com/pages/platform/limits/) include 500 builds/month, 20,000 files and a 25 MiB maximum per asset. [Git integration](https://developers.cloudflare.com/pages/get-started/git-integration/) supports private repositories. Wrangler 4.177.0 confirmed Pages access on 30 December 2026. Verify owner disclosures and the final output before publication. Keep credentials outside Git, logs and client assets.
 
-## Current verified release · 30 December 2026
+## Current verified release · 31 December 2026
+
+[Public game](https://morris-ai.pages.dev/) · [Pages snapshot](https://bfe6a2ed.morris-ai.pages.dev/) · [Release record](milestones/M15_1_REPORT.md) · [Output hashes and checks](research/campaign/public-showcase.json)
+
+M15.1 deployed [a42f6b0ae83baab47c78bd3e6a71ffad83a98322](https://github.com/Pockenauer-AI/Morris/commit/a42f6b0ae83baab47c78bd3e6a71ffad83a98322) from public main. Static output version `334f8422de342cdd5676` adds GitHub navigation, a footer link and direct links to the source, methods, experiments, results and proof. The release guard now checks the public repository’s numeric ID, full name, visibility and default branch. The same Pages project, Direct Upload pipeline and asset allowlist apply. No credentials or automatic deployments on GitHub.
+
+The twelve output files total 193,235 bytes. The eleven served files total 192,799 bytes after decoding. The 436-byte `_headers` file configures Pages. Fetching all eleven bodies transferred 123,494 bytes in Chrome 159 and 123,513 in Firefox 162. These totals include the license files. Both browsers transferred 11,963 player bytes. The worker and shared rules matched the previous release by SHA-256. Their combined 23,200 bytes compress locally to 10,333 bytes with Brotli.
+
+Both browsers completed three production games, including the 57-turn ending, and matched 43 offline searches each. After the preview build, `node tests/github_links.mjs` checks seven widths and two languages locally. Add `--firefox` for the isolated Firefox build. With the production manifest in place, `node tests/github_links.mjs --live` checks the public revision and opens seven GitHub links in fresh tabs at 390 and 1,366 pixels in both languages. These checks require the QA tools below.
+
+## Previous five-stone release · 30 December 2026
 
 [Public game](https://morris-ai.pages.dev/) · [deployment-specific address](https://2e46709d.morris-ai.pages.dev/) · [production receipt](research/campaign/public-five.json) · [independent rebuild](research/campaign/reproduction.json)
 
-Production revision `e8dcaf5253442718b813e82a05c0871a2898c049` on `main`, version `4d6f2750a6b94dcedf7e`. Output `build/site/builds/4d6f2750a6b94dcedf7e/public`. Later private work covers scientific evidence, extra testing and documentation. No further public release is needed for those changes.
+Production revision `e8dcaf5253442718b813e82a05c0871a2898c049` on `main`, version `4d6f2750a6b94dcedf7e`. Output `build/site/builds/4d6f2750a6b94dcedf7e/public`. The campaign receipts below describe this earlier snapshot.
 
 | Measurement | Chrome 159 | Firefox 162 |
 |---|---:|---:|

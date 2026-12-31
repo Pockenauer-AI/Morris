@@ -1,5 +1,7 @@
 # Morris AI · M3–M15 campaign report
 
+> Historical snapshot from 30 December 2026. [M15.1](M15_1_REPORT.md) subsequently made the repository public and updated the site without changing the player files.
+
 [Play in English](https://morris-ai.pages.dev/?lang=en) · [Deutsch](https://morris-ai.pages.dev/?lang=de) · [Agent comparisons](../BEST_AGENTS.md) · [Reproduction and results by experiment](../EXPERIMENT_REGISTRY.md) · [Production record](../DEPLOYMENT.md)
 
 **30 December 2026 UTC.** Can a small, entirely local player win against varied fallible opponents while preserving as much of the solved game's value as possible? How much perfect play can a browser reproduce independently?

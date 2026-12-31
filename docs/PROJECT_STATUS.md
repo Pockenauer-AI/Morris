@@ -2,21 +2,21 @@
 
 **[Play Morris](https://morris-ai.pages.dev/) · [Deutsch](https://morris-ai.pages.dev/?lang=de) · [Research report](milestones/M3_M15_REPORT.md) · [Agent comparisons](BEST_AGENTS.md) · [Deployment](DEPLOYMENT.md)**
 
-30 December 2026 UTC. M0–M2B remain the foundation. The M3–M15 campaign delivered the playable game, learned search, independent endgames, experiments and launch. M3–M14 are complete within the commissioned scope. M15 is partial because a separate human release review remains outstanding under the roadmap. The owner explicitly authorized this publication, the public disclosure and the selected eligible model.
+31 December 2026. [M15.1](milestones/M15_1_REPORT.md) made the source and research public and linked them from the game. M0–M2B remain the foundation. The M3–M15 campaign delivered the playable game, learned search, independent endgames, experiments and launch. M3–M14 are complete within the commissioned scope. M15 is partial because a separate human release review remains outstanding under the roadmap. The owner explicitly authorized this publication, the public disclosure and the selected eligible model.
 
 | Question | Current answer |
 |---|---|
-| What is live? | Cloudflare Pages Free, `e8dcaf5253442718b813e82a05c0871a2898c049` from private main. [Version-specific link](https://2e46709d.morris-ai.pages.dev/). Later commits concern testing, tooling and reporting. |
+| What is live? | Cloudflare Pages Free, `a42f6b0ae83baab47c78bd3e6a71ffad83a98322` from public main. [Version-specific link](https://bfe6a2ed.morris-ai.pages.dev/). Later reporting commits do not change production. |
 | Which agent? | Master. G12 with 579 parameters, 698 bytes of weights and 23,200 bytes for the entire player before transfer. No inference backend or teacher access. Linear is the smallest competitive learned finalist. |
 | How strong? | At equal budgets 61 wins, 114 draws and 17 losses in 192 games against the other three finalists. On the lower-budget proxy panel 171/20/1. Neither panel measures human strength. |
 | Can it lose? | Yes. Load [this game](../tests/fixtures/master-loss.json) in New game and inspect turn 21. The highest remaining error rate is in placement. |
 | What is exact? | [Nine material pairs](research/FIVE_ENDINGS.md) with no reserves and three through five stones per side. All 61,612,215 symmetry classes checked. Perfect match policy from a fresh history. Other histories and the opening have narrower evidence. |
 | Is the game usable? | Chrome and Firefox tested over public HTTPS, with complete games and 43 offline decisions each. English and German, six difficulties, solo, local two-player and computer matches. The owner-reported Wörgl rendering error is fixed and covered by both language checks. |
-| How are updates published? | One explicitly invoked local release command validates clean main, pushes to [private GitHub](https://github.com/Pockenauer-AI/Morris), uploads the approved files only and verifies production. Pushing research changes alone does not publish. |
+| How are updates published? | One explicitly invoked local release command validates clean main, pushes to [public GitHub](https://github.com/Pockenauer-AI/Morris), uploads the approved files only and verifies production. Pushing research changes alone does not publish. |
 
 ## Repository checkpoints
 
-The shared integration branch is `main` on the private origin. We retained the local milestone branches for provenance. Only `main` was pushed. The working game first reached Pages from `feature/website` via main, the first G12 release came from `release/production`, and the current game came from `research/five-stone-proof`.
+The shared integration branch is `main` on the public origin. We retained the local milestone branches for provenance. Only `main` was pushed. The working game first reached Pages from `feature/website` via main, the first G12 release came from `release/production`, and the five-stone solver came from `research/five-stone-proof`. M15.1 merged `release/m15-1-showcase`, `feature/site-github` and `docs/m15-1-handoff`.
 
 - Research branches under `research/` include `reference-agents`, `benchmark-pipeline`, `classical-search`, `learned-agents`, `compression`, `exact-strategy`, `practical-play`, `search-refinement`, `play-distribution`, `qualification`, `closed-endings`, `five-stone-proof`, `opening-audit`, `opening-matches` and `separate-validation`.
 - Product and reporting branches are `feature/website`, `feature/study-board`, `release/production`, `release/manifest-checks` and `docs/campaign`.

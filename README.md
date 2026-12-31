@@ -4,6 +4,7 @@
   <strong><a href="https://morris-ai.pages.dev/?lang=en">Play online</a></strong> ·
   <a href="https://morris-ai.pages.dev/?lang=de">Auf Deutsch spielen</a> ·
   <a href="docs/milestones/M3_M15_REPORT.md">Research report</a> ·
+  <a href="docs/milestones/M15_1_REPORT.md">Public release</a> ·
   <a href="docs/research/FIVE_ENDINGS.md">Endgame proof</a> ·
   <a href="#run-locally">Run locally</a>
 </p>
@@ -146,6 +147,7 @@ Visit http://127.0.0.1:8100/ and stop the server with Ctrl+C. To check the saved
 ```powershell
 python -B tests/test_campaign.py
 python -B tests/test_release.py
+python -B tests/test_showcase.py
 node tests/web_rules.mjs
 node tests/search.mjs
 node tests/history.mjs

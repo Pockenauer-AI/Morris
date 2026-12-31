@@ -23,5 +23,6 @@ Work only on rows covered by the current owner commission. The combined M3–M15
 | M13 · Standalone site | Design an original, accessible interface informed by the owner's quality reference. | Responsive keyboard/touch play, complete rule feedback and approved assets. Leave Fox & Hen untouched. |
 | M14 · Client performance | Integrate approved agent assets and optimize startup/inference offline. | Cross-browser move parity, cold/warm timing, byte totals, memory, offline and fallback checks |
 | M15 · Research release | Package reproducibility, results, scope and rights. | Clean reproduction, notices, provenance, independent release review and explicit owner approval before publication |
+| M15.1 · Public showcase | Open the audited repository and connect it to the game. | [Audit, README, cross-links and deployment](milestones/M15_1_REPORT.md) |
 
 If Malom cannot be used, keep WDL/distance studies possible with a validated alternative. Any new heuristic draw policy has a distinct name and benchmark. If a smaller classical agent dominates, redirect neural work toward explaining the gap. A failed perfect-strategy compression attempt is a valid result with reproducible bounds.

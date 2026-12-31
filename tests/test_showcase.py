@@ -17,7 +17,8 @@ def receipt(name):
 
 class Showcase(unittest.TestCase):
     def test_links(self):
-        for p in (ROOT/"README.md",ASSETS/"README.md",ROOT/"docs/LOCAL_RESEARCH.md"):
+        for p in (ROOT/"README.md",ASSETS/"README.md",ROOT/"docs/LOCAL_RESEARCH.md",
+                  ROOT/"docs/milestones/M15_1_REPORT.md"):
             md=p.read_text("utf8")
             self.assertEqual(md.count("```")%2,0)
             for url in re.findall(r"\]\(([^)]+)\)|(?:href|src)=\"([^\"]+)\"",md):
@@ -48,6 +49,25 @@ class Showcase(unittest.TestCase):
             data=(ASSETS/(name+".jpg")).read_bytes()
             self.assertTrue(data.startswith(b"\xff\xd8") and data.endswith(b"\xff\xd9"))
             self.assertNotIn(b"Exif\x00",data)
+
+    def test_showcase_release(self):
+        release=receipt("public-showcase")
+        previous=receipt("public-five")["manifest"]
+        m=release["manifest"]
+        self.assertEqual(m["commit"],"a42f6b0ae83baab47c78bd3e6a71ffad83a98322")
+        self.assertEqual(m["model"],previous["model"])
+        self.assertEqual(m["agent"],previous["agent"])
+        for part in ("worker.mjs","rules.mjs"):
+            self.assertEqual(m["files"][m["names"][part]],previous["files"][previous["names"][part]])
+        self.assertEqual(sum(f["bytes"] for f in m["files"].values()),m["site"]["bytes"])
+        self.assertEqual(set(release["browsers"]),{"chrome","firefox"})
+        for run in release["browsers"].values():
+            self.assertEqual(set(run["verifiedBodyBytes"]),set(m["files"])-{"_headers"})
+            self.assertEqual(run["errors"],[])
+            self.assertEqual([g["plies"] for g in run["games"]],[52,57,18])
+            self.assertEqual(run["player"]["offlineRequests"],0)
+            for key in ("boards","equalMoves","equalSearches"):
+                self.assertEqual(run["player"][key],43)
 
     def test_figures(self):
         def figure(name):

@@ -13,7 +13,10 @@ assert.equal(moves.length,60);
 assert.equal(text(states[20]),'0e5541/5122a4/00/w');
 assert.equal(states[20].quiet,2);
 assert.equal(result(states.at(-1)),1);
-const url='https://morris-ai.pages.dev/';
+// Keep the published experiment reproducible after presentation-only releases.
+const live=process.argv.includes('--live');
+const url=live?'https://morris-ai.pages.dev/':'https://2e46709d.morris-ai.pages.dev/';
+const revision=live?'a42f6b0ae83baab47c78bd3e6a71ffad83a98322':'e8dcaf5253442718b813e82a05c0871a2898c049';
 const gecko=process.argv.includes('--firefox');
 const browser=await (gecko?firefox:chromium).launch({headless:true,timeout:15000,...(gecko?
   {executablePath:resolve('build/browsers/firefox-1589/firefox/firefox.exe')}:
@@ -29,7 +32,7 @@ try {
   const response=await page.goto(url,{waitUntil:'networkidle',timeout:20000});
   assert.equal(response.status(),200);
   check.commit=await page.locator('meta[name=revision]').getAttribute('content');
-  assert.equal(check.commit,'e8dcaf5253442718b813e82a05c0871a2898c049','Witness targets the five-stone player');
+  assert.equal(check.commit,revision,'Witness targets the five-stone player');
   const click=s=>page.locator(s).click();
   const point=i=>click('[data-point="'+points[i]+'"]');
   const awaitPly=async n=>page.waitForFunction(n=>Number(document.getElementById('moveCount').textContent)===n,n);
@@ -67,6 +70,6 @@ try {
   check.imported=true;
   assert.equal(check.offlineRequests,0);
   assert.deepEqual(check.errors,[]);
-  writeFileSync('build/'+(gecko?'firefox-':'')+'challenge.json',JSON.stringify(check));
+  writeFileSync('build/'+(gecko?'firefox-':'')+(live?'live-':'')+'challenge.json',JSON.stringify(check));
   console.log(check);
 } finally {clearTimeout(guard);await browser.close();}

@@ -1,10 +1,10 @@
-# After the M3–M15 campaign
+# After the public release
 
-The [verified release](DEPLOYMENT.md) is live. The code at [e8dcaf5](https://github.com/Pockenauer-AI/Morris/commit/e8dcaf5253442718b813e82a05c0871a2898c049) identifies production. The later private main has additional verification and reporting. A normal push alone leaves the public site unchanged.
+The [verified website](DEPLOYMENT.md) is live at revision [a42f6b0](https://github.com/Pockenauer-AI/Morris/commit/a42f6b0ae83baab47c78bd3e6a71ffad83a98322). The [M15.1 report](milestones/M15_1_REPORT.md) records the release of the source and research. A normal push alone leaves the public site unchanged.
 
 ## Check the handoff
 
-For the existing Windows project, run from the root. The first two test files rely solely on project files and Python's standard library. The JS tests below use Node 24.12. The history test runs locally without either tablebase.
+For the existing Windows project, run from the root. The first three test files rely solely on project files and Python's standard library. The JS tests below use Node 24.12. The history test runs locally without either tablebase.
 
 ```powershell
 git status -sb
@@ -13,13 +13,14 @@ git branch --no-merged main
 $py = "$HOME\miniconda3\python.exe"
 & $py -B tests/test_campaign.py
 & $py -B tests/test_release.py
+& $py -B tests/test_showcase.py
 node tests/web_rules.mjs
 node tests/search.mjs
 node tests/history.mjs
 ```
 
 - With the installed QA tooling, `& $py -B scripts/release.py` runs local preview tests. With the verified publisher record, `& $py -B scripts/reproduce_release.py` compares an isolated archive of the original release against all twelve hashes. Use [the deployment runbook](DEPLOYMENT.md) for credentials, public verification, rollback and separately authorized releases.
-- [The 60-turn loss](../tests/fixtures/master-loss.json) opens in the game's New game dialog. With the approved browser tools and live version unchanged, `node tests/challenge.mjs` and `node tests/challenge.mjs --firefox` reproduce it while operating Black. No teacher installation is needed.
+- [The 60-turn loss](../tests/fixtures/master-loss.json) opens in the game's New game dialog. With the approved browser tools and live version unchanged, `node tests/challenge.mjs --live` and `node tests/challenge.mjs --live --firefox` reproduce it while operating Black. No teacher installation is needed.
 - For research, begin with [the registry](EXPERIMENT_REGISTRY.md), [materials](LICENSING.md) and [proof commands](research/FIVE_ENDINGS.md#reproduction). Recheck resource headroom. Keep the existing witnesses and external data. Avoid overwriting any frozen logs, ranks or model output.
 
 ## Highest-value work under a future commission

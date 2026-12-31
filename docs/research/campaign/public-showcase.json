@@ -1,0 +1,256 @@
+{
+  "browsers": {
+    "chrome": {
+      "browser": "159.0.8154.113",
+      "errors": [],
+      "games": [
+        {
+          "end": 1,
+          "mode": "local",
+          "plies": 52
+        },
+        {
+          "captures": [
+            31
+          ],
+          "end": 2,
+          "mode": "solved",
+          "peak": 30,
+          "plies": 57
+        },
+        {
+          "end": 2,
+          "mode": "master",
+          "plies": 18
+        }
+      ],
+      "player": {
+        "boards": 43,
+        "depth": 251,
+        "equalMoves": 43,
+        "equalSearches": 43,
+        "firstMoveMs": 178.80000000447035,
+        "meanDepth": 8.964285714285714,
+        "nodes": 3240445,
+        "offlineRequests": 0,
+        "solved": 15,
+        "solverMs": [
+          194.69999999552965,
+          0.20000000298023224,
+          361,
+          97.10000000149012,
+          0.8999999985098839,
+          296,
+          126.5,
+          184.10000000149012,
+          163.20000000298023,
+          0.29999999701976776,
+          0.10000000149011612,
+          196.60000000149012,
+          96.19999999552965,
+          0.6000000014901161,
+          140.70000000298023
+        ],
+        "timeLimited": 0,
+        "warmMoveMs": [
+          144.70000000298023,
+          157.89999999850988,
+          170.60000000149012
+        ],
+        "workerStartupMs": 147.89999999850988
+      },
+      "readyMs": 2160.6466,
+      "verifiedBodyBytes": {
+        "app-fc6c1bb08295f103.mjs": 16922,
+        "egwy7.txt": 629,
+        "fonts/dm-sans-OFL.txt": 1856,
+        "fonts/dm-sans.woff2": 36220,
+        "fonts/fraunces-OFL.txt": 1861,
+        "fonts/fraunces.woff2": 37580,
+        "index.html": 9326,
+        "mark.svg": 268,
+        "rules-72a0f1fc3535dc41.mjs": 1549,
+        "style-d38f392443b92894.css": 6869,
+        "worker-76a014982ea8c271.mjs": 10414
+      }
+    },
+    "firefox": {
+      "browser": "162.0.1",
+      "errors": [],
+      "games": [
+        {
+          "end": 1,
+          "mode": "local",
+          "plies": 52
+        },
+        {
+          "captures": [
+            31
+          ],
+          "end": 2,
+          "mode": "solved",
+          "peak": 30,
+          "plies": 57
+        },
+        {
+          "end": 2,
+          "mode": "master",
+          "plies": 18
+        }
+      ],
+      "player": {
+        "boards": 43,
+        "depth": 251,
+        "equalMoves": 43,
+        "equalSearches": 43,
+        "firstMoveMs": 214,
+        "meanDepth": 8.964285714285714,
+        "nodes": 3240445,
+        "offlineRequests": 0,
+        "solved": 15,
+        "solverMs": [
+          349,
+          1,
+          500,
+          114,
+          1,
+          363,
+          234,
+          149,
+          146,
+          0,
+          1,
+          151,
+          76,
+          1,
+          133
+        ],
+        "timeLimited": 0,
+        "warmMoveMs": [
+          146,
+          204,
+          228
+        ],
+        "workerStartupMs": 87
+      },
+      "readyMs": 1228.4687,
+      "verifiedBodyBytes": {
+        "app-fc6c1bb08295f103.mjs": 16922,
+        "egwy7.txt": 629,
+        "fonts/dm-sans-OFL.txt": 1856,
+        "fonts/dm-sans.woff2": 36220,
+        "fonts/fraunces-OFL.txt": 1861,
+        "fonts/fraunces.woff2": 37580,
+        "index.html": 9347,
+        "mark.svg": 268,
+        "rules-72a0f1fc3535dc41.mjs": 1549,
+        "style-d38f392443b92894.css": 6867,
+        "worker-76a014982ea8c271.mjs": 10414
+      }
+    }
+  },
+  "deployment": "https://bfe6a2ed.morris-ai.pages.dev",
+  "manifest": {
+    "agent": {
+      "br": 10333,
+      "bytes": 23200,
+      "gzip": 11512
+    },
+    "commit": "a42f6b0ae83baab47c78bd3e6a71ffad83a98322",
+    "files": {
+      "_headers": {
+        "br": 208,
+        "bytes": 436,
+        "gzip": 264,
+        "sha256": "856b319f9c7e765d4d023f5ea33a4aa7af9731fe7fdc8f670cb8a2e4737f27b7"
+      },
+      "app-fc6c1bb08295f103.mjs": {
+        "br": 14672,
+        "bytes": 38361,
+        "gzip": 16628,
+        "sha256": "fc6c1bb08295f10333967810955d7e2fcbf65a96de0edaaf6826f06511beb4b3"
+      },
+      "egwy7.txt": {
+        "br": 459,
+        "bytes": 1060,
+        "gzip": 649,
+        "sha256": "c76ec13f4e0bca88e2ce487867d3bee6f0e8ad7c25228df05ed0d53ba2746ad9"
+      },
+      "fonts/dm-sans-OFL.txt": {
+        "br": 1419,
+        "bytes": 4388,
+        "gzip": 1973,
+        "sha256": "7ec15e79c59bc14b86436a17e5eb7926b46cbcaeb08e1a7e6c110b415e6eb2a2"
+      },
+      "fonts/dm-sans.woff2": {
+        "br": 36224,
+        "bytes": 36220,
+        "gzip": 36172,
+        "sha256": "1bb6b63b6ed0c19c6409557d6c926b6f391f8b17a0d1fcf26e8635d69433f876"
+      },
+      "fonts/fraunces-OFL.txt": {
+        "br": 1424,
+        "bytes": 4390,
+        "gzip": 1972,
+        "sha256": "6732d6cc72c5d09292ff754dc1f39d9ea14918f74e87a17afa3f00a5120c3d48"
+      },
+      "fonts/fraunces.woff2": {
+        "br": 37584,
+        "bytes": 37580,
+        "gzip": 37613,
+        "sha256": "bbcd950be662f580ab8cc2d1e0108a9cd2a26f6a1e838992cd7e731fe59de09a"
+      },
+      "index.html": {
+        "br": 7736,
+        "bytes": 25491,
+        "gzip": 9440,
+        "sha256": "3b17103e4eb35facbb0fd31c8120580db5c29fdf3231b13403d363cb0bdb78e2"
+      },
+      "mark.svg": {
+        "br": 251,
+        "bytes": 443,
+        "gzip": 283,
+        "sha256": "af70ebaf5e4b53aea88589624d3fd45741b6fd1fac77a5901ce386bcd61b796a"
+      },
+      "rules-72a0f1fc3535dc41.mjs": {
+        "br": 1346,
+        "bytes": 2774,
+        "gzip": 1504,
+        "sha256": "72a0f1fc3535dc41e987d79fae93d674aa2512a71ee87dbb5a16430c3b318fce"
+      },
+      "style-d38f392443b92894.css": {
+        "br": 5758,
+        "bytes": 21666,
+        "gzip": 6609,
+        "sha256": "d38f392443b92894209c2afec3ff6f17cdb5c515c8b07cd4dc74ec9534631964"
+      },
+      "worker-76a014982ea8c271.mjs": {
+        "br": 8987,
+        "bytes": 20426,
+        "gzip": 10008,
+        "sha256": "76a014982ea8c2716948a9c6e4d11b2e5f6f269411fa380f2ffb4f8b973b2701"
+      }
+    },
+    "model": {
+      "bytes": 698,
+      "candidate": "g12-trap",
+      "sha256": "64bed591d781d90b7672885ed550221f9f6489b8abea7ec6b5c220ee3874bfa4"
+    },
+    "names": {
+      "app.mjs": "app-fc6c1bb08295f103.mjs",
+      "rules.mjs": "rules-72a0f1fc3535dc41.mjs",
+      "style.css": "style-d38f392443b92894.css",
+      "worker.mjs": "worker-76a014982ea8c271.mjs"
+    },
+    "public": true,
+    "site": {
+      "br": 116068,
+      "bytes": 193235,
+      "gzip": 123115
+    },
+    "version": "334f8422de342cdd5676"
+  },
+  "project": "morris-ai",
+  "url": "https://morris-ai.pages.dev/",
+  "wrangler": "4.177.0"
+}

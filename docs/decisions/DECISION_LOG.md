@@ -42,7 +42,7 @@
 | ID | Status | Decision and evidence |
 |---|---|---|
 | 023 | Scoped | Owner permitted Standard Ultra-Strong 1.1.0 via official torrent, ordinary peer traffic during acquisition, one installation and bounded private qualification. [Archive verified](../research/MALOM_QUALIFICATION.md). Acquisition finished. Supersedes the transfer hold in 022 only for this operation. |
-| 024 | Adopted | Use Malom adjusted 8–9 for [strategic comparisons](../research/ULTRASTRONG_ANALYSIS.md) within its 498 sectors. Keep egwy7 for broader WDL and DTM coverage. Preserve all optimal sets. Do not impute ranks for absent sectors. |
+| 024 | Adopted | Use Malom adjusted 8–9 for strategic comparisons (local only, `../research/ULTRASTRONG_ANALYSIS.md`) within its 498 sectors. Keep egwy7 for broader WDL and DTM coverage. Preserve all optimal sets. Do not impute ranks for absent sectors. |
 | 025 | Adopted | Independent reader with 16 open files and bounded pages, plus two separate generated source-reference processes. The [eight-handle pilot](../research/MALOM_BENCHMARKS.md) exposed severe reopening costs. Prefer grouped queries. |
 | 026 | Adopted | Avoid inherited NTFS compression when extracting. Plain files and measured XPRESS16K on closed files resolved double reservations. Keep the 50 GiB floor for installations. |
 | 027 | Open | Carry 009 forward. Technical parity does not settle [rights](../LICENSING.md). Use the [independent practical method](../research/PRACTICAL_DRAW_RANKING.md) if Malom cannot supply labels. M3–M15 awaits its own commission. |
@@ -68,3 +68,4 @@
 | 042 | Adopted | Pin the exact production worker and shared rules for [E28](../research/campaign/emitted.json). Separate exhaustive rank and action verification from sampled browser and history tests. Keep the current deployment intact through research-only changes. |
 | 043 | Scoped | E29 did not establish a general advantage of the approximate pressure term. Retain the locked choice for this release. Require fresh data for any future change in strategy. |
 | 044 | Adopted | Check an independent output list and compare the manifest before and after browser QA and again immediately before publishing. Retain the [local release workflow](../DEPLOYMENT.md), preserving private GitHub visibility and owner control. |
+| 045 | Adopted | [M15.1](../milestones/M15_1_REPORT.md) supersedes only the private visibility part of 044. Publish the reviewed history under owner authorization, retain existing rights boundaries and keep the website upload separate from a Git push. |

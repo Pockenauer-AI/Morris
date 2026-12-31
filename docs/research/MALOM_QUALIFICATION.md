@@ -1,6 +1,8 @@
 # Malom Standard qualification · 30 December 2026
 
-[Report](../milestones/M2B_REPORT.md) · [machine provenance](m2b/provenance.json) · [archive inventory](m2b/archive.json) · [installed digests](m2b/installation.json) · [rights](../LICENSING.md)
+> The M2B report, live fixtures and individual verification records are local only. See the [publication review](../LICENSING.md) for the scope of the public evidence.
+
+[Reader API](../TABLEBASE_API.md) · [Verification](CROSS_TEACHER_VERIFICATION.md) · [Benchmarks](MALOM_BENCHMARKS.md)
 
 ## Identity and chain of custody
 
