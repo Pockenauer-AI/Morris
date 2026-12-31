@@ -27,13 +27,17 @@ button:not(:disabled):active,.primary:active{transform:translateY(1px)}
 .icon{padding:0;min-height:40px;width:40px;background:transparent;border-color:transparent;border-radius:50%}
 .icon svg{width:22px;height:22px}
 #language{font-size:.84rem;font-weight:700;letter-spacing:.04em}
-#locale,#blackLevel,#practice{border:1px solid var(--rule);padding:8px 14px;border-radius:10px;background:var(--ivory);color:var(--ink)}
+#locale,#blackLevel,#practice,.pace{border:1px solid var(--rule);padding:8px 14px;border-radius:10px;background:var(--ivory);color:var(--ink)}
 #practiceMode{margin-block:10px 5px;padding-block:10px 0;font-size:.88rem;font-weight:650;gap:7px}
 #practice{max-width:76%;font-size:.87rem;font-weight:550;padding:9px 5px}
-#opponentSetting{margin-top:12px;padding:12px 0 0;gap:8px;font-size:.91rem;font-weight:650}
-#blackLevel{max-width:57%;font-size:.87rem;font-weight:550;padding:9px 5px}
+#opponentSetting,.setting.speedSetting{margin-top:12px;padding:12px 0 0;gap:8px;font-size:.91rem;font-weight:650}
+#blackLevel,.pace{max-width:57%;font-size:.87rem;font-weight:550;padding:9px 5px}
+.pace{cursor:pointer;min-height:42px;font-variant-numeric:tabular-nums}
+#speedControls{display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:.91rem;font-weight:650}
+#speedControls label{margin-right:auto;cursor:pointer}
+#stepMove{min-height:42px;padding:7px 12px;font-size:.87rem;background:#e2ede1;color:var(--pine);border-color:#a1bbaa}
 #difficulty .picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
-#difficulty label{min-height:43px}
+#difficulty .picks label{min-height:43px}
 html[lang=de] .reading h1{font-size:clamp(2rem,3.55vw,3rem)}
 html[lang=de] .reading #prompt{min-height:1.55em}
 .wrap{width:min(calc(100% - 88px),var(--wrap));margin-inline:auto}
@@ -354,6 +358,8 @@ legend{font-size:.92rem;font-weight:650;margin-bottom:10px}
   .personName strong{font-size:.86rem}
 }
 @media(max-width:365px){
+  #speedControls{gap:5px;font-size:.83rem}
+  #watchSpeed,#stepMove{font-size:.81rem;padding-inline:5px}
   .brand{font-size:18px;gap:5px}.brand img{width:27px;height:27px}
   .tools .icon{width:32px}
   .tools svg{width:19px;height:19px}

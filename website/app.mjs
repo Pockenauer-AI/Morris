@@ -13,6 +13,7 @@ const modes={mode:'solo',color:0,level:'master',blackLevel:'same'};
 let states=[R.position()],moves=[],p=states[0],source=null,pending=[],tip=null;
 let levelInfo='',paused=false,failure=false,focus=2,sideAI=false;
 let worker=null,ticket=0,timer=0,waiting=null,sound=false,audio;
+let retimeMove=null;
 let draft=null,cursor=null,insight='',lastSearch=null,seed=Math.floor(Math.random()*2**31);
 const reviewing=()=>cursor!==null;
 const cap=s=>word(({beginner:'Beginner',gentle:'Easy',regular:'Normal',club:'Club',expert:'Expert',master:'Master'})[s]);
@@ -49,6 +50,7 @@ $('audio').onclick=async()=>{
 function stop() {
   ticket++;
   clearTimeout(timer);
+  retimeMove=null;
   worker?.terminate();worker=null;waiting=null;
 }
 function clear() { source=null;pending=[];tip=null;insight=''; }
@@ -95,11 +97,20 @@ function request(hint=false) {
       describe(d,p.side,hint);
       const finish=()=>{
         if(id!==ticket||!onBoard()) return;
+        retimeMove=null;
         waiting=null;
         if(hint) { tip=d.move;render(); }
         else commit(d.move);
       };
-      timer=setTimeout(finish,Math.max(0,(hint?0:watcher()?770:430)-(performance.now()-begin)));
+      // Count search time toward the interval. Changing speed keeps the same decision.
+      const after=ms=>{
+        clearTimeout(timer);
+        timer=setTimeout(finish,Math.max(0,begin+ms-performance.now()));
+      };
+      if(!hint&&watcher()&&!paused) {
+        retimeMove=()=>after(Number($('watchSpeed').value));
+        retimeMove();
+      } else after(hint||paused?0:430);
     };
     timer=setTimeout(()=>{if(id===ticket) interrupted();},8500);
     worker.postMessage({id,p,level:hint?'master':botLevel(p.side),seed:seed^Math.imul(moves.length+1,1442695)});
@@ -360,7 +371,9 @@ function render() {
   } else if (waiting==='hint') prompt=tr('Looking for a suggestion…','Suche einen guten Zug …');
   else if (tip!=null) prompt=tr('Suggested move · ','Vorschlag · ')+R.notation(tip);
   else if (reviewing()) prompt=cursor?names[states[cursor-1].side]+tr(' played ',' spielte ')+R.notation(moves[cursor-1]):tr('Starting position','Ausgangsstellung');
-  else if (paused&&watcher()) prompt=tr('Paused. Resume to continue the game.','Pause. Mit „Weiter“ geht die Partie weiter.');
+  else if (watcher()&&moves.length) prompt=(paused?tr('Paused · ','Pause · '):'')+
+    names[p.side^1]+tr(' played ',' spielte ')+R.notation(moves.at(-1));
+  else if (paused&&watcher()&&!waiting) prompt=tr('Paused. Step or resume play.','Pausiert. Wähle Einzelzug oder Weiter.');
   else if (sideAI) prompt=cap(botLevel(p.side))+tr(' is thinking…',' denkt nach …');
   $('status').textContent=title;
   $('prompt').textContent=prompt;
@@ -371,6 +384,9 @@ function render() {
   $('phase').classList.toggle('capture',taking);
   $('turn').textContent=reviewing()?'':tr('Turn ','Zug ')+(moves.length+(end?0:1));
   $('regularActions').hidden=reviewing();
+  $('speedControls').hidden=!watcher()||reviewing()||!!end;
+  $('stepMove').hidden=!paused||failure;
+  $('stepMove').disabled=!!waiting;
   $('reviewBar').hidden=!reviewing();
   $('reviewPrev').disabled=cursor===0;
   $('reviewNext').disabled=cursor===moves.length;
@@ -381,12 +397,17 @@ function render() {
   $('back').disabled=!(taking||source!=null||moves.length>(modes.mode==='solo'&&bot(states[0].side)?1:0));
   $('suggest').disabled=!!end||(!failure&&!watcher()&&(!!waiting||sideAI||taking));
   $('suggest').querySelector('span').textContent=!failure&&watcher()?(paused?tr('Resume','Weiter'):'Pause'):hintLabel;
+  $('suggest').querySelector('use').setAttribute('href',failure?'#restart':watcher()?(paused?'#resume':'#pause'):'#hint');
   $('reset').disabled=!moves.length&&!taking&&!waiting;
   draw(reviewing()?moves[cursor-1]:moves.at(-1));
   rack(0,end);rack(1,end);history();
 }
+$('watchSpeed').onchange=()=>retimeMove?.();
+$('stepMove').onclick=()=>{
+  if(watcher()&&paused&&!reviewing())request();
+};
 $('suggest').onclick=()=>{
-  if(failure) {failure=false;render();schedule();return;}
+  if(failure) {failure=false;render();if(paused&&watcher())request();else schedule();return;}
   if(watcher()) {paused=!paused;stop();render();schedule();return;}
   const hide=tip!=null;
   clear();
@@ -424,6 +445,7 @@ function setupChange() {
   $('colors').hidden=elements.mode.value!=='solo';
   const duel=elements.mode.value==='watch';
   $('opponentSetting').hidden=!duel;
+  $('setupSpeedSetting').hidden=!duel;
   $('levelCaption').textContent=duel?tr('White strength','Spielstärke Weiß'):word('Computer strength');
   $('explain').textContent=({
     beginner:tr('Mostly plays at random. Try making your first mill.','Spielt meist zufällig. Probiere deine erste Mühle.'),
@@ -436,6 +458,7 @@ function setupChange() {
 }
 $('new').onclick=()=>{
   $('fileError').hidden=true;
+  $('setupSpeed').value=$('watchSpeed').value;
   const elements=$('chooseForm').elements;
   for(const name of ['mode','color','level','blackLevel']) elements[name].value=modes[name];
   setupChange();dialog('setup');
@@ -449,6 +472,7 @@ function saveSettings() {
 $('chooseForm').onsubmit=event=>{
   event.preventDefault();
   saveSettings();
+  if(watcher())$('watchSpeed').value=$('setupSpeed').value;
   $('setup').close();
   reset(R.position());
 };
@@ -508,6 +532,7 @@ function setDraft(pos) {
   render();
 }
 function editStatus() {
+  $('editSpeedSetting').hidden=$('practice').value!=='watch';
   const {level,blackLevel}=$('chooseForm').elements;
   const ai=cap(level.value),second=blackLevel.value==='same'?ai:cap(blackLevel.value);
   const options=$('practice').options;
@@ -539,6 +564,7 @@ function paint(i) {
 $('editor').onclick=()=>{
   const form=$('chooseForm').elements;
   $('practice').value=form.mode.value==='solo'?form.color.value:form.mode.value;
+  $('editSpeed').value=$('setupSpeed').value;
   stop();clear();$('setup').close();setDraft(p);
   window.scrollTo(0,0);$('editTitle').focus({preventScroll:true});
 };
@@ -559,6 +585,7 @@ editForm.onsubmit=e=>{
   saveSettings();
   const choice=$('practice').value;
   modes.mode=choice==='0'||choice==='1'?'solo':choice;
+  if(watcher())$('watchSpeed').value=$('editSpeed').value;
   if(modes.mode==='solo')modes.color=Number(choice);
   reset(initial);window.scrollTo(0,0);
 };
@@ -622,6 +649,7 @@ $('research').addEventListener('click',event=>{
   const elements=$('chooseForm').elements;
   elements.mode.value='local';elements.color.value='0';elements.level.value='master';
   elements.blackLevel.value='same';$('practice').value='local';
+  $('editSpeed').value=$('watchSpeed').value;
   stop();clear();setDraft(R.parse(samples[Number(action.dataset.puzzle)]));
   location.hash='play';
 });

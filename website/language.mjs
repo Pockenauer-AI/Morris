@@ -19,6 +19,7 @@ const dictionary={
   'Play as':'Deine Farbe','Computer strength':'Spielstärke','Beginner':'Einstieg','Easy':'Leicht',
   'Normal':'Normal','Club':'Verein','Expert':'Experte','Master':'Meister','Start game':'Spiel starten',
   'Black strength':'Spielstärke Schwarz','Same as White':'Wie Weiß',
+  'Move speed':'Zugtempo','Step':'Einzelzug',
   'Win in 33':'Sieg in 33 Zügen','Win in 9':'Sieg in 9 Zügen',
   'Win in 3':'Sieg in 3 Zügen','Win in 57':'Sieg in 57 Zügen',
   'Language':'Sprache','Show coordinates':'Koordinaten anzeigen','Show legal points':'Mögliche Züge zeigen',
@@ -32,6 +33,13 @@ export let de=choice==='de'||(choice!=='en'&&navigator.language.toLowerCase().st
 export const tr=(en,ger)=>de?ger:en;
 export const word=en=>tr(en,dictionary[en]??en);
 const bindings=[];
+for(const select of document.querySelectorAll('select.pace')) {
+  for(const ms of [750,1500,2500,4000,6000]) {
+    const option=new Option('',String(ms),ms===2500,ms===2500);
+    select.add(option);
+    bindings.push(()=>{option.textContent=(ms/1000).toLocaleString(de?'de-AT':'en')+tr(' s per move',' s pro Zug');});
+  }
+}
 const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
 while(walker.nextNode()) {
   const node=walker.currentNode,text=node.data,key=text.trim();

@@ -26,6 +26,8 @@
   <symbol id="export" viewBox="0 0 24 24"><path d="M4 15v5h16v-5M12 3v12m-5-5 5 5 5-5"/></symbol>
   <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
   <symbol id="chevron" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="3"/></symbol>
+  <symbol id="resume" viewBox="0 0 24 24"><path d="M7 4v16l12-8Z"/></symbol>
 </svg>
 <header><div class="top wrap">
   <a href="#play" class="brand"><img src="./mark.svg" width="41" height="41" alt=""><span>Nine Men’s Morris</span></a>
@@ -112,6 +114,11 @@ SOFTWARE.
         <div class="rack" aria-hidden="true"></div>
       </section>
     </div>
+    <div id="speedControls" hidden>
+      <label for="watchSpeed">Move speed</label>
+      <select class="pace" id="watchSpeed"></select>
+      <button id="stepMove" hidden>Step</button>
+    </div>
     <div class="actions" id="regularActions">
       <button id="back" disabled><svg aria-hidden="true"><use href="#undo"/></svg>Undo</button>
       <button id="suggest"><svg aria-hidden="true"><use href="#hint"/></svg><span>Hint</span></button>
@@ -165,6 +172,9 @@ SOFTWARE.
       <option value="local">Two players</option><option value="0">White</option>
       <option value="1">Black</option><option value="watch">Watch AI</option>
     </select></label>
+    <div class="setting speedSetting" id="editSpeedSetting" hidden>
+      <label for="editSpeed">Move speed</label><select class="pace" id="editSpeed"></select>
+    </div>
     <p id="setupNote">Start after placement with 3 to 9 stones per side. The draw clock starts at zero. A setup may be unreachable in a normal game.</p>
     <div class="actions"><button type="button" id="cancelEdit">Cancel</button><button id="applyEdit" type="submit" class="primary">Start position</button></div>
   </form>
@@ -182,6 +192,7 @@ SOFTWARE.
   <h2>When is it a draw?</h2><p>A game ends in a draw when the same position with the same player to move appears three times, or after 50 consecutive turns without a capture in the movement phase. A winning move takes priority.</p>
   <h2>Board controls</h2><p>Select a point to place a stone. To move, select your stone and a highlighted destination. When you form a mill, select a marked opposing stone to complete your turn. Press Escape to cancel an unfinished move. You can also use the arrow keys to navigate, then Enter or Space to select.</p>
   <p>Turn on coordinates in Board settings. The record uses a dash for movement and × for a capture. In Move history, select a move to review it or use Export to save the full game. Open a replay from New game to step through it on this device.</p>
+  <p>In Watch AI, choose a move speed before or during a game. Pause and select Step to see one move at a time. A difficult move may take longer than the selected interval.</p>
   <h2>Practice an endgame</h2><p>Choose your players in New game, then select Set up a board. Place 3 to 9 stones of each color or try one of the examples. Select a stone again to lift it. Start the position and use Hint to see the player’s recommendation. Play from here replaces the remaining moves with a new line.</p>
   <a class="primary inline" href="#play">Back to play <svg aria-hidden="true"><use href="#arrow"/></svg></a>
   </div>
@@ -197,6 +208,7 @@ SOFTWARE.
     <h2>Wann endet das Spiel remis?</h2><p>Die Partie endet unentschieden, wenn dreimal dieselbe Stellung mit derselben Farbe am Zug entsteht oder wenn nach der Setzphase 50 einzelne Züge lang kein Stein geschlagen wird. Ein Gewinnzug hat Vorrang.</p>
     <h2>Steuerung</h2><p>Wähle zum Setzen einen freien Punkt. Zum Ziehen wählst du erst deinen Stein, dann das Ziel. Hast du eine Mühle geschlossen, wähle einen markierten gegnerischen Stein. Mit Esc brichst du einen unfertigen Zug ab. Du kannst auch mit den Pfeiltasten navigieren und mit Eingabe oder Leertaste auswählen.</p>
     <p>Die Koordinaten findest du in den Bretteinstellungen. Der Strich in der Zugliste steht für einen Zug, × für einen geschlagenen Stein. Wähle einen Zug zum Nachspielen oder speichere die Partie auf deinem Gerät. Unter „Neues Spiel“ kannst du sie wieder öffnen.</p>
+    <p>Bei „KI gegen KI“ kannst du das Zugtempo vor und während der Partie ändern. Mit „Pause“ und dann „Einzelzug“ kannst du jeden Zug in Ruhe ansehen. Bei schwierigen Stellungen braucht die KI manchmal etwas länger.</p>
     <h2>Endspiele üben</h2><p>Wähle unter „Neues Spiel“ einen Modus und dann „Stellung aufbauen“. Setze 3 bis 9 Steine pro Farbe oder probiere ein Beispiel. Ein zweiter Klick hebt einen Stein wieder auf. Mit „Tipp“ bekommst du einen Vorschlag. „Hier weiterspielen“ ersetzt alle späteren Züge.</p>
     <a class="primary inline" href="#play">Zum Spiel <svg aria-hidden="true"><use href="#arrow"/></svg></a>
   </div>
@@ -252,7 +264,11 @@ SOFTWARE.
       <option value="same">Same as White</option><option value="beginner">Beginner</option>
       <option value="gentle">Easy</option><option value="regular">Normal</option>
       <option value="club">Club</option><option value="expert">Expert</option><option value="master">Master</option>
-    </select></label></fieldset>
+    </select></label>
+    <div class="setting speedSetting" id="setupSpeedSetting" hidden>
+      <label for="setupSpeed">Move speed</label><select class="pace" id="setupSpeed"></select>
+    </div>
+    </fieldset>
     <button class="primary" value="start">Start game <svg aria-hidden="true"><use href="#arrow"/></svg></button>
     <div class="studyLinks"><button type="button" id="editor">Set up a board</button><button type="button" id="load">Open replay</button></div>
     <input id="upload" type="file" accept=".json,application/json" hidden>
