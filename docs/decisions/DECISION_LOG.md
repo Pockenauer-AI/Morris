@@ -69,3 +69,4 @@
 | 043 | Scoped | E29 did not establish a general advantage of the approximate pressure term. Retain the locked choice for this release. Require fresh data for any future change in strategy. |
 | 044 | Adopted | Check an independent output list and compare the manifest before and after browser QA and again immediately before publishing. Retain the [local release workflow](../DEPLOYMENT.md), preserving private GitHub visibility and owner control. |
 | 045 | Adopted | [M15.1](../milestones/M15_1_REPORT.md) supersedes only the private visibility part of 044. Publish the reviewed history under owner authorization, retain existing rights boundaries and keep the website upload separate from a Git push. |
+| 046 | Adopted | 31 December 2026. The owner found 770 ms too fast for spectating. Default to 2.5 seconds in [Watch AI](../DEPLOYMENT.md), with live adjustment and manual steps. Count search time toward the interval. Keep the player budget and replay format unchanged. |

@@ -119,6 +119,8 @@ An incoming game history can change an outcome. The bounded history check withho
 
 Play against the computer, share a local board or watch two computers. Choose **Beginner, Easy, Normal, Club, Expert or Master**. The first two deliberately make mistakes. [Paired calibration](docs/EXPERIMENT_REGISTRY.md#e17--difficulty-calibration) checked every adjacent level.
 
+In **New game → Watch AI**, choose 0.75, 1.5, 2.5, 4 or 6 seconds per move. Change the interval during play or choose **Pause → Step** to advance one turn at a time.
+
 Switch between English and German, use keyboard controls, request a hint, undo a move, edit a position or explore six studies. Export a replay before refreshing. Once the page loads, decisions run entirely on your device.
 
 <details>

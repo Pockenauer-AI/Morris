@@ -6,7 +6,7 @@
 
 | Question | Current answer |
 |---|---|
-| What is live? | Cloudflare Pages Free, `a42f6b0ae83baab47c78bd3e6a71ffad83a98322` from public main. [Version-specific link](https://bfe6a2ed.morris-ai.pages.dev/). Later reporting commits do not change production. |
+| What is live? | Cloudflare Pages Free, `484439c2811709c4be126899dd4dcdce5998450b` from public main. [Version-specific link](https://22ad0295.morris-ai.pages.dev/). Watch AI supports adjustable timing and single turns. |
 | Which agent? | Master. G12 with 579 parameters, 698 bytes of weights and 23,200 bytes for the entire player before transfer. No inference backend or teacher access. Linear is the smallest competitive learned finalist. |
 | How strong? | At equal budgets 61 wins, 114 draws and 17 losses in 192 games against the other three finalists. On the lower-budget proxy panel 171/20/1. Neither panel measures human strength. |
 | Can it lose? | Yes. Load [this game](../tests/fixtures/master-loss.json) in New game and inspect turn 21. The highest remaining error rate is in placement. |

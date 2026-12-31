@@ -16,7 +16,7 @@ assert.equal(result(states.at(-1)),1);
 // Keep the published experiment reproducible after presentation-only releases.
 const live=process.argv.includes('--live');
 const url=live?'https://morris-ai.pages.dev/':'https://2e46709d.morris-ai.pages.dev/';
-const revision=live?'a42f6b0ae83baab47c78bd3e6a71ffad83a98322':'e8dcaf5253442718b813e82a05c0871a2898c049';
+const revision=live?'484439c2811709c4be126899dd4dcdce5998450b':'e8dcaf5253442718b813e82a05c0871a2898c049';
 const gecko=process.argv.includes('--firefox');
 const browser=await (gecko?firefox:chromium).launch({headless:true,timeout:15000,...(gecko?
   {executablePath:resolve('build/browsers/firefox-1589/firefox/firefox.exe')}:

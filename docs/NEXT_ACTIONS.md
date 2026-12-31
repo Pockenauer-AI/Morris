@@ -1,6 +1,6 @@
 # After the public release
 
-The [verified website](DEPLOYMENT.md) is live at revision [a42f6b0](https://github.com/Pockenauer-AI/Morris/commit/a42f6b0ae83baab47c78bd3e6a71ffad83a98322). The [M15.1 report](milestones/M15_1_REPORT.md) records the release of the source and research. A normal push alone leaves the public site unchanged.
+The [verified website](DEPLOYMENT.md) is live at revision [484439c](https://github.com/Pockenauer-AI/Morris/commit/484439c2811709c4be126899dd4dcdce5998450b). The [M15.1 report](milestones/M15_1_REPORT.md) records the release of the source and research. A normal push alone leaves the public site unchanged.
 
 ## Check the handoff
 

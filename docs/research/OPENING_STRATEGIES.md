@@ -72,4 +72,4 @@ python -B experiments/bridge.py --trial --jobs 3
 python -B experiments/bridge.py --jobs 3
 ```
 
-The two challenge commands target the [original deployment](https://2e46709d.morris-ai.pages.dev/) at `e8dcaf5`. Append `--live` to test the [M15.1 public site](https://morris-ai.pages.dev/) at `a42f6b0`. Both versions check their revision before play. A future release may change the line. The paired harness resumes from completed seed groups only if their token still matches the source and protocol. Preserve the original receipts when reproducing in a different environment.
+The two challenge commands target the [original deployment](https://2e46709d.morris-ai.pages.dev/) at `e8dcaf5`. Append `--live` to test the [public site](https://morris-ai.pages.dev/) at `484439c`. Both versions check their revision before play. A future release may change the line. The paired harness resumes from completed seed groups only if their token still matches the source and protocol. Preserve the original receipts when reproducing in a different environment.

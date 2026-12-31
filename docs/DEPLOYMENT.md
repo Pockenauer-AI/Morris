@@ -4,6 +4,14 @@ Cloudflare Pages Free static hosting at [morris-ai.pages.dev](https://morris-ai.
 
 ## Current verified release · 31 December 2026
 
+[Watch AI](https://morris-ai.pages.dev/) · [Pages snapshot](https://22ad0295.morris-ai.pages.dev/) · [Production revision 484439c](https://github.com/Pockenauer-AI/Morris/commit/484439c2811709c4be126899dd4dcdce5998450b) · asset version `5c44cb08c10ec261a524`
+
+The requested spectator update adds five move intervals, a last-move display and manual steps while paused. The default is 2.5 seconds. The selection applies to the current page and survives restarts. A slow search or a busy device can extend the interval. Only the interface changed. Rules and worker hashes matched the previous release, with 23,200 player bytes and 195,969 bytes of static output including header instructions.
+
+The first browser check could not locate the German selector by its exact label. Explicit label associations fixed it. The [browser checks](../tests/browser.mjs) passed in Chrome and Firefox locally and on the public site, including pause, step, speed changes, and the position editor. Both browsers completed the 57-turn ending on production. Chrome also reproduced all 30 Master replies in the 60-turn solo replay. One Chrome run on production with a 390 px touch viewport measured 756, 1,507, 2,508, 4,005 and 6,004 ms at settings of 750, 1,500, 2,500, 4,000 and 6,000 ms respectively. The same run checked single stepping, undo, language switching and restart. Physical phone timing remains untested.
+
+## Previous GitHub showcase release · 31 December 2026
+
 [Public game](https://morris-ai.pages.dev/) · [Pages snapshot](https://bfe6a2ed.morris-ai.pages.dev/) · [Release record](milestones/M15_1_REPORT.md) · [Output hashes and checks](research/campaign/public-showcase.json)
 
 M15.1 deployed [a42f6b0ae83baab47c78bd3e6a71ffad83a98322](https://github.com/Pockenauer-AI/Morris/commit/a42f6b0ae83baab47c78bd3e6a71ffad83a98322) from public main. Static output version `334f8422de342cdd5676` adds GitHub navigation, a footer link and direct links to the source, methods, experiments, results and proof. The release guard now checks the public repository’s numeric ID, full name, visibility and default branch. The same Pages project, Direct Upload pipeline and asset allowlist apply. No credentials or automatic deployments on GitHub.
